@@ -875,7 +875,10 @@ host's `local_prefix`), e.g. `~/share-local/workspace`.
   panel (`@codemirror/search`) above the text, opened with Ctrl+F (Cmd+F) in the editor or the
   app's Find key (`find`); Find and Replace with fields, Next / Previous / All, Replace /
   Replace all, switches *Case sensitive*, *Regex* and *Whole word* (otherwise partial words,
-  any case, plain text); F3 / Ctrl+G next, Shift+F3 / Shift+Ctrl+G previous; Esc closes it.
+  any case, plain text); F3 / Ctrl+G next, Shift+F3 / Shift+Ctrl+G previous; Esc closes it (in the
+  notes for all sessions the bar first, then the page). The same keymap brings Ctrl+D (the next
+  occurrence of the selection added to it), Ctrl+Shift+L (all of them selected) and Ctrl+Alt+G
+  (go to a line); ⌘ for Ctrl on macOS; none of these is an app key.
   In the app's look (its inputs and buttons, black text); matches black on yellow, the current
   one black on orange with a frame, in both themes. A replacement is an edit (saved, undoable).
 - N2. Notes for all sessions: a page over the main area (sidebar ✎, `app_notes` key, the session

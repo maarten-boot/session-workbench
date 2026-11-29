@@ -100,7 +100,7 @@ README.md "Development" lists the make targets.
 | gui-smoke-git.sh          | B5         | git markers                                                  |
 | gui-smoke-repocheck.sh    | B6, §4.7   | repository check, mark as reviewed; Details… moves by its heading and resizes at its corner |
 | gui-smoke-notes.sh        | N1, N1a    | tab order, page tree, autosave, formatting                   |
-| gui-smoke-notesfind.sh    | N1e        | the Find key opens the bar, Esc closes it; Replace all with case sensitive (partial words: apple → pear, not Apple), whole word any case (APPLE → fruit, not pinepear), regex (item\d+ → n, not itemX); the page saved with the result |
+| gui-smoke-notesfind.sh    | N1e        | the Find key opens the bar, Esc closes it; Replace all with case sensitive (partial words: apple → pear, not Apple), whole word any case (APPLE → fruit, not pinepear), regex (item\d+ → n, not itemX); the page saved with the result; in the notes for all sessions Ctrl+F opens the bar, Esc closes only the bar, the next Esc the page |
 | gui-smoke-spell.sh        | N1a, N1b   | check lists, bullets, spelling suggestions                   |
 | gui-smoke-todo.sh         | N1c        | TODO marks                                                   |
 | gui-smoke-appnotes.sh     | N2, T2, T6 | notes for all sessions, prompts page, copy/paste             |

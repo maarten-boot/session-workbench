@@ -2,7 +2,8 @@
 # Headless GUI test of find and replace in the Notes tab (SPEC N1e): the app's
 # Find key and Ctrl+F open the bar; Replace all with case sensitive (partial
 # words), whole word, and regex; the page is saved with the result; Esc
-# closes the bar.
+# closes the bar; in the notes for all sessions too, where Esc closes the bar
+# before the page.
 # usage: xvfb-run -a -s "-screen 0 1400x900x24" scripts/gui-smoke-notesfind.sh <binary> <outdir>
 BIN=$1; OUT=$2; mkdir -p $OUT; rm -rf $OUT/notes
 . "$(dirname "$0")/smoke-lib.sh"
@@ -59,8 +60,22 @@ shot 5-regex
 k Escape; sleep 0.3
 shot 6-done
 k ctrl+shift+1; sleep 1                           # switching away saves
+# Notes for all sessions: the bar there too; its Esc closes the bar, not the page.
+k ctrl+shift+m; sleep 1.5
+xdotool mousemove 800 500 click 1; sleep 0.5
+shot 7-app-notes
+k ctrl+f; sleep 0.5
+shot 8-app-bar
+k Escape; sleep 0.5
+shot 9-app-bar-closed
+k Escape; sleep 0.8                               # now Esc closes the page
+shot 10-page-closed
 alive
 stop_app
 check "the app's Find key opens the bar, Esc closes it" bash -c "[ \"\$(compare -metric AE $OUT/1-bar.png $OUT/2-closed.png null: 2>&1 | cut -d' ' -f1)\" != 0 ]"
+differ() { [ "$(compare -metric AE $OUT/$1.png $OUT/$2.png null: 2>&1 | cut -d' ' -f1)" != 0 ]; }
+check "notes for all sessions: Ctrl+F opens the bar" differ 7-app-notes 8-app-bar
+check "its Esc closes only the bar" bash -c "$(declare -f differ); OUT=$OUT; ! differ 7-app-notes 9-app-bar-closed"
+check "the next Esc closes the page" differ 9-app-bar-closed 10-page-closed
 expect "case sensitive, whole word and regex replacements saved" $'pear fruit fruit\npinepear pearsauce\nn n itemX' "$(cat $N/Home.md)"
 finish

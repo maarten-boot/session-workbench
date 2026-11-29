@@ -238,7 +238,8 @@ open page); a right-click on empty space in the tree makes a *New page…*;
   **Find and replace**: Ctrl+F (⌘F) in a page, or the Find key Ctrl+Shift+F, opens a bar above
   it: Find and Replace with, Next / Previous / All, Replace / Replace all, and switches for
   *Case sensitive*, *Whole word* and *Regex* (otherwise any case, partial words, plain text);
-  Esc closes it.
+  Esc closes it. F3 / Shift+F3 go to the next / previous match; Ctrl+D adds the next occurrence
+  of the selection, Ctrl+Shift+L selects all of them, Ctrl+Alt+G goes to a line.
   **Diagrams**: a ```` ```d2 ```` block is drawn below its text with [D2](https://d2lang.com)
   (built into the app, no `d2` program needed), drawn again shortly after you stop typing in it;
   a mistake shows D2's message with the line. Also in Q&A answers. Right-click a drawing for

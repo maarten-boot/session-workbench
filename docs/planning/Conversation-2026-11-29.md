@@ -12,3 +12,15 @@
 - gui-smoke-notesfind: three Replace-all passes (case sensitive, whole word, regex) and the saved page; passes.
 - Version 1.2.4: wails.json, README, SPEC, PLAN, TUTORIAL, Tests.md.
 - GUI tests around the editor pass: notes, appnotes, spell, lists, todo, d2, notesfind.
+
+## CI of 9ce4a60 (v1.2.4)
+
+- Build run 46264471157 passed on the first attempt: linux-amd64, windows-amd64 and macos-universal; release skipped.
+- "Third-party notices up to date" passed with the new package listed.
+
+## Cross-check of v1.2.4
+
+- The user: "do a crosscheck".
+- No app key clashes with the search keymap (Ctrl+F, F3, Ctrl+G, Ctrl+D, Ctrl+Shift+L, Ctrl+Alt+G); on macOS Cmd+F opens the bar either way.
+- Not documented before: Ctrl+D, Ctrl+Shift+L and Ctrl+Alt+G, which the search keymap brings: now in SPEC N1e and README.
+- The log said Esc in the bar does not close the notes for all sessions; untested: gui-smoke-notesfind now checks it (Esc closes the bar, the next Esc the page); passes.
