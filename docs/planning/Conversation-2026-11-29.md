@@ -36,3 +36,7 @@
 - Release run 46268217393 passed on the first attempt: linux-amd64, windows-amd64, macos-universal and release.
 - The release has the .deb, .rpm, Linux tar.gz, Windows zip and macOS zip; the notes list the two commits since v1.2.3.
 - Release check: 14 releases, no artifacts older than 14 days, so no cleanup warning.
+
+## CI of fb18fef
+
+- Build run 46269128468 passed on the first attempt: linux-amd64, windows-amd64 and macos-universal; release skipped. Only the log changed: no tag.
