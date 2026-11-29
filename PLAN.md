@@ -184,6 +184,13 @@ implementation differs from the original plan.
 - v0.9.7: Settings → Q&A: the defaults — who answers (`qa_engine`), the Claude API model
   (`qa_model`, the API's models suggested), the Claude Code model (new `qa_claude_model`) and
   program (`qa_claude`, with where it is found). Tested in gui-smoke-qa.sh.
+- v1.2.4 (2026-11-29): find and replace in the notes (SPEC N1e). The user: "can we add
+  find/replace (case sensitive/insensitive) (partioal word/whole word) (regex yes/no) to the
+  Notes tab ?" CodeMirror's search panel (`@codemirror/search` 6.7.2, MIT; 6.7.3 was four days
+  old) above the page: Ctrl+F (Cmd+F) in the editor or the app's Find key; its switches renamed
+  Case sensitive, Whole word, Regex; styled like the app (inputs, buttons, black text), matches
+  black on yellow/orange in both themes. Also on the notes for all sessions. THIRD-PARTY-NOTICES
+  lists the package. gui-smoke-notesfind.
 - v1.2.3 (2026-11-25): the repository check's Details… moves and resizes (SPEC §4.7, B6). The
   user: "the hooks warning popup window where we review the hooks should be resizable and
   movable." It moves by its heading and resizes at its corner like Settings and the host dialogs

@@ -497,6 +497,10 @@ The app draws it itself with [D2](https://d2lang.com);
   a mistake shows D2's message with the line number instead.
 Right-click the drawing for **Copy image**,
   to paste it into a document or a chat.
+**Find and replace**: Ctrl+F (⌘F) in a page opens a bar above it,
+  with switches for *Case sensitive*, *Whole word* and *Regex*;
+  *Replace* or *Replace all*, and Esc closes it.
+
 Notes are stored with the app's config, not in the project:
   they stay out of git and off the agent host.
 

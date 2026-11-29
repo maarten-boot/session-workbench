@@ -3005,3 +3005,72 @@ dialog .color-row input:not([type]) {
 #dlg-repo {
     max-height: calc(100vh - 8px);
 }
+
+/* --- Notes: find and replace (CodeMirror's search panel, SPEC N1e), in
+   the app's look: its text size, inputs and buttons; black (theme) text. --- */
+.notes-editor .cm-panels {
+    background: var(--panel);
+    color: var(--text);
+    border-color: var(--border);
+}
+
+.notes-editor .cm-panel.cm-search {
+    font-size: var(--ui-size, 13px);
+    padding: 6px 28px 6px 8px;
+}
+
+.notes-editor .cm-panel.cm-search .cm-textfield {
+    font: inherit;
+    padding: 3px 6px;
+    color: var(--text);
+    background: var(--input-bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+}
+
+.notes-editor .cm-panel.cm-search .cm-textfield:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+.notes-editor .cm-panel.cm-search .cm-button {
+    font: inherit;
+    padding: 2px 8px;
+    color: var(--text-strong);
+    background: var(--btn-bg);
+    background-image: none;
+    border: 1px solid var(--btn-border);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.notes-editor .cm-panel.cm-search .cm-button:hover {
+    background: var(--btn-hover);
+}
+
+.notes-editor .cm-panel.cm-search label {
+    font-size: inherit;
+    color: var(--text);
+}
+
+.notes-editor .cm-panel.cm-search button[name=close] {
+    font-size: 1.3em;
+    color: var(--text);
+    top: 4px;
+    right: 6px;
+}
+
+/* Matches: black on yellow, the current one black on orange with a frame,
+   in both themes (the syntax colours inside would be hard to read). */
+.notes-editor .cm-searchMatch, .notes-editor .cm-searchMatch * {
+    background: #ffe066;
+    color: #000 !important;
+}
+
+.notes-editor .cm-searchMatch-selected, .notes-editor .cm-searchMatch-selected * {
+    background: #ffb366;
+}
+
+.notes-editor .cm-searchMatch-selected {
+    outline: 2px solid #000;
+}

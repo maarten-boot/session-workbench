@@ -3,6 +3,7 @@ import {Decoration, EditorView, MatchDecorator, ViewPlugin, WidgetType, drawSele
 import {defaultKeymap, history, historyKeymap, indentLess, indentMore, insertNewline} from '@codemirror/commands';
 import {HighlightStyle, indentUnit, syntaxHighlighting, syntaxTree} from '@codemirror/language';
 import {markdown, markdownLanguage} from '@codemirror/lang-markdown';
+import {openSearchPanel, search, searchKeymap} from '@codemirror/search';
 import {tags as t} from '@lezer/highlight';
 import {AddSpellWord, RemoveSpellWord, SpellDictionary} from '../wailsjs/go/main/App';
 import {ClipboardGetText, ClipboardSetText} from '../wailsjs/runtime/runtime';
@@ -366,6 +367,14 @@ const inListItem = v => !!listItem(v.state.doc.lineAt(v.state.selection.main.hea
 
 // Editor wraps a CodeMirror view. onChange(text) runs on every edit by the
 // user, onBlur when the editor loses focus.
+// The find bar's words, as the user knows them (CodeMirror's own are
+// "match case", "by word", "regexp").
+const PHRASES = {
+    'Find': 'Find', 'Replace': 'Replace with', 'next': 'Next', 'previous': 'Previous', 'all': 'All',
+    'match case': 'Case sensitive', 'by word': 'Whole word', 'regexp': 'Regex',
+    'replace': 'Replace', 'replace all': 'Replace all', 'close': 'Close',
+};
+
 export class Editor {
     constructor(parent, {onChange, onBlur}) {
         this.onChange = onChange;
@@ -462,6 +471,10 @@ export class Editor {
                 diagrams,
                 theme,
                 placeholder(this.placeholderText),
+                // Find and replace (SPEC N1e): a bar above the text with case
+                // sensitive, whole word and regex switches.
+                search({top: true}),
+                EditorState.phrases.of(PHRASES),
                 keymap.of([
                     ...Object.entries(MARKUP).map(([name, m]) => ({key: m.key, run: v => format(v, name)})),
                     ...Object.entries(LISTS).map(([kind, m]) => ({key: m.key, run: v => listFormat(v, kind)})),
@@ -474,6 +487,7 @@ export class Editor {
                     {key: 'Tab', run: v => v.state.selection.ranges.some(r => !r.empty) || inListItem(v) ? indentMore(v) :
                         (v.dispatch({...v.state.replaceSelection('  '), userEvent: 'input'}), true)},
                     {key: 'Shift-Tab', run: v => (v.state.selection.ranges.some(r => !r.empty) || inListItem(v)) && indentLess(v)},
+                    ...searchKeymap,
                     ...historyKeymap,
                     ...defaultKeymap,
                 ]),
@@ -497,6 +511,11 @@ export class Editor {
 
     focus() {
         this.view.focus();
+    }
+
+    // openFind shows the find and replace bar (also the app's Find key).
+    openFind() {
+        openSearchPanel(this.view);
     }
 
     destroy() {

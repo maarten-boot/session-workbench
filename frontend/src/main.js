@@ -1474,7 +1474,7 @@ const app = {
         else if (a === 'quick_switcher') quickSwitcher();
         else if (a === 'settings') settingsDialog();
         // The notes page covers the terminals: no find bar behind it.
-        else if (a === 'find') !this.appNotes?.visible && this.active?.activeTabObj()?.view?.openFind?.();
+        else if (a === 'find') (this.appNotes?.visible ? this.appNotes.view : this.active?.activeTabObj()?.view)?.openFind?.();
         else if (a === 'toggle_sidebar') this.setNarrow(!this.narrow);
         else if (a === 'app_notes') this.appNotes.toggle();
     },
@@ -2299,7 +2299,7 @@ async function setSessionRecord(s, on) {
 
 const ACTION_LABELS = {
     next_session: 'Next session', prev_session: 'Previous session', new_session: 'New session',
-    quick_switcher: 'Quick switcher', settings: 'Settings', find: 'Find in terminal',
+    quick_switcher: 'Quick switcher', settings: 'Settings', find: 'Find (terminal, notes)',
     toggle_sidebar: 'Narrow / wide sidebar', app_notes: 'Notes for all sessions',
 };
 

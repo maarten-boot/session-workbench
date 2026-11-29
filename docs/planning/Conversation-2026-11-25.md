@@ -68,3 +68,15 @@
 - SPEC §4.7, README, TUTORIAL, Tests.md and the moveWindow comment name the repository check's window.
 - The general `dialog .findings` style (340 px box with its own scroll bar) was used only by this window and fully overridden: folded into one rule.
   gui-smoke-repocheck passes on the rebuilt app.
+
+## CI of 90bc3f1
+
+- Build run 45630477071 passed on the first attempt: linux-amd64, windows-amd64 and macos-universal; release skipped.
+- v1.2.3 is ready to tag (cross-check done).
+
+## CI of v1.2.3
+
+- The user pushed and tagged v1.2.3 (tag object 20b2dcc on 90bc3f1).
+- Release run 45631453724 passed on the first attempt: linux-amd64, windows-amd64, macos-universal and release.
+- The release has the .deb, .rpm, Linux tar.gz, Windows zip and macOS zip; the notes list the three commits since v1.2.2.
+- Release check: 13 releases, no artifacts older than 14 days, so no cleanup warning.

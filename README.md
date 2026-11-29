@@ -14,7 +14,7 @@ read its security section if the agent host can write to your repositories.
 New here? **[docs/TUTORIAL.md](docs/TUTORIAL.md)** takes you from the download to your first
 claude session, with screenshots (`make tutorial-pdf` makes a PDF of it).
 
-Status: v1.2.3: sessions with Local, Files (sizes, dates, sort by name or date), Remote,
+Status: v1.2.4: sessions with Local, Files (sizes, dates, sort by name or date), Remote,
 Notes (page trees with formatting, lists and check lists, spelling, D2 diagrams), Web and Q&A tabs, what changed per release (What's new), Remote tab recordings, session folders and tags,
 themes and color modes, quick switcher, a command menu and a prompts menu in the Local and Remote tabs, editable
 start commands, private shell history per session, activity badges, desktop notifications,
@@ -235,6 +235,10 @@ open page); a right-click on empty space in the tree makes a *New page…*;
   shows `<u>`). The **B I U S** buttons above the page, or Ctrl+B, Ctrl+I, Ctrl+U and
   Ctrl+Shift+X (⌘ on macOS), add or remove those markers around the selection (each line
   of a longer selection separately).
+  **Find and replace**: Ctrl+F (⌘F) in a page, or the Find key Ctrl+Shift+F, opens a bar above
+  it: Find and Replace with, Next / Previous / All, Replace / Replace all, and switches for
+  *Case sensitive*, *Whole word* and *Regex* (otherwise any case, partial words, plain text);
+  Esc closes it.
   **Diagrams**: a ```` ```d2 ```` block is drawn below its text with [D2](https://d2lang.com)
   (built into the app, no `d2` program needed), drawn again shortly after you stop typing in it;
   a mistake shows D2's message with the line. Also in Q&A answers. Right-click a drawing for
@@ -508,7 +512,7 @@ update. `scripts/changes.sh` writes the list at build time (`make build`, CI).
 | Ctrl+Shift+P | ⇧⌘P | quick switcher (fuzzy, most recent first; also in the session list's right-click menu) | `quick_switcher` |
 | Ctrl+Shift+N | ⇧⌘N | new session | `new_session` |
 | Ctrl+Shift+, | ⌘, | settings | `settings` |
-| Ctrl+Shift+F | ⌘F | find in terminal | `find` |
+| Ctrl+Shift+F | ⌘F | find in the terminal, find and replace in the notes | `find` |
 | Ctrl+Shift+B | ⇧⌘B | narrow / wide sidebar | `toggle_sidebar` |
 | Ctrl+Shift+M | ⇧⌘M | notes and prompts for all sessions | `app_notes` |
 | Ctrl+C (with a selection) / Ctrl+V, Ctrl+Shift+C / V | ⌘C / V | copy / paste | — (`ctrl_copy_paste`) |

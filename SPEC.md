@@ -1,6 +1,6 @@
 # Session Workbench — Specification
 
-Status: v1.47 (2026-11-25, app v1.2.3) — SPEC v1.0 was implemented in app v0.6.0. Since then: session folders (F5),
+Status: v1.48 (2026-11-29, app v1.2.4) — SPEC v1.0 was implemented in app v0.6.0. Since then: session folders (F5),
 narrow and resizable sidebar (F6), Claude backups (F7), one instance per config (F8), working
 copies and backups without rsync (F9), desktop notifications (F4), git status and the
 repository check in the Files tab (B5, B6), Notes and Web tabs (N1, W1), notes for all sessions
@@ -28,7 +28,8 @@ host dialog (F2c), Settings, the host dialogs and the repository check moved and
 the About page and as the app icon (§4.6 About), the day each session's cost started in
 the Cost table (F18), a limit on active sessions that warns (F19), Settings with its tabs on the left (§4.6),
 the app's check intervals, message time and notification gap in Settings (§4.6 Checks), a Disconnect
-remembered across restarts (R3), and the sidebar's colors (§4.6 Sidebar).
+remembered across restarts (R3), the sidebar's colors (§4.6 Sidebar), and find and replace in the
+notes (N1e).
 Sections describe the implemented behaviour.
 
 ## 1. Problem
@@ -870,6 +871,13 @@ host's `local_prefix`), e.g. `~/share-local/workspace`.
   canvas in the frontend; `App.CopyImage` checks it is a PNG of at most 32 MB and writes it with
   `golang.design/x/clipboard` v0.11.0: no cgo; X11 or Wayland, Windows, macOS — Wails copies
   text only); "Image copied", or the reason it was not.
+- N1e. Find and replace in a notes page (also the notes for all sessions): CodeMirror's search
+  panel (`@codemirror/search`) above the text, opened with Ctrl+F (Cmd+F) in the editor or the
+  app's Find key (`find`); Find and Replace with fields, Next / Previous / All, Replace /
+  Replace all, switches *Case sensitive*, *Regex* and *Whole word* (otherwise partial words,
+  any case, plain text); F3 / Ctrl+G next, Shift+F3 / Shift+Ctrl+G previous; Esc closes it.
+  In the app's look (its inputs and buttons, black text); matches black on yellow, the current
+  one black on orange with a frame, in both themes. A replacement is an edit (saved, undoable).
 - N2. Notes for all sessions: a page over the main area (sidebar ✎, `app_notes` key, the session
   list's menu of F1) with the same
   page tree and editor for `notes/_app/` (`_` keeps it apart from session ids; the old
@@ -1027,7 +1035,7 @@ Defaults (all rebindable in config). Chosen to avoid clashing with shells, tmux,
 | A tab by name          | none                 | none           | `tab_local` … `tab_qa`        |
 | New session            | Ctrl+Shift+N         | Cmd+Shift+N    | `new_session`                 |
 | Quick switcher (fuzzy) | Ctrl+Shift+P         | Cmd+Shift+P    | `quick_switcher`              |
-| Find in terminal       | Ctrl+Shift+F         | Cmd+F          | `find`                        |
+| Find (terminal, notes) | Ctrl+Shift+F         | Cmd+F          | `find`                        |
 | Narrow / wide sidebar  | Ctrl+Shift+B         | Cmd+Shift+B    | `toggle_sidebar`              |
 | Notes for all sessions | Ctrl+Shift+M         | Cmd+Shift+M    | `app_notes`                   |
 | Settings               | Ctrl+Shift+,         | Cmd+,          | `settings`                    |

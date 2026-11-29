@@ -396,6 +396,11 @@ export class NotesView {
         this.editor.focus();
     }
 
+    // openFind: find and replace in the page (the app's Find key).
+    openFind() {
+        this.editor.openFind();
+    }
+
     disconnect() {
     }
 
