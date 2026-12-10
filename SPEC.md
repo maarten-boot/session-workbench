@@ -1232,7 +1232,9 @@ frontend/src               main.js, sessionui.js, menus.js, dialogs.js, settings
                            terminal.js, files.js, notes.js, editor.js, markup.js,
                            spelling.js, appnotes.js, prompts.js,
                            web.js, ui.js, appearance.js, keys.js, fuzzy.js, format.js, cmdmenu.js,
-                           commands.js, styles/*.css
+                           commands.js, qa.js, qaparse.js, diagram.js, cost.js, costhistory.js,
+                           tags.js, idle.js, activelimit.js, intervals.js, sidebarcolors.js, resize.js,
+                           dockerfile.js, services.js, osc52.js, changes.js, vmshare.js, styles/*.css
 ```
 
 ## 6. Security considerations

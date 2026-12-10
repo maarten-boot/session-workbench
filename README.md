@@ -1223,7 +1223,10 @@ frontend/src           vanilla JS UI: main.js (the app: sidebar, state, keys), s
                        format.js (Files tab size/date columns and sort order), cmdmenu.js (command menu
                        entries), commands.js (editors for the command and start-command
                        lists), qa.js and qaparse.js (Q&A tab), diagram.js (D2 drawings,
-                       Copy image), cost.js, tags.js, idle.js (stopping an idle claude),
+                       Copy image), cost.js and costhistory.js (what claude cost, its history), tags.js,
+                       idle.js (stopping an idle claude), activelimit.js (the limit on active sessions),
+                       intervals.js (Settings → Checks), sidebarcolors.js (Settings → Sidebar),
+                       resize.js (windows resized at every side and corner),
                        dockerfile.js and services.js (container setup), osc52.js (clipboard
                        writes from the terminal), changes.js (What's new), vmshare.js (Check share,
                        VM share setup…), styles/*.css (imported in order by main.js);

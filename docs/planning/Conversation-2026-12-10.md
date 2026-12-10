@@ -89,3 +89,12 @@
 - The user reran the failed job; macos-universal passed and the release job published v1.2.6 (.tar.gz, .zip for Windows and macOS, .deb, .rpm).
 - Artifact check after the release: 3 releases (v1.2.4 … v1.2.6), no artifacts older than 14 days: nothing to clean up.
 - The user: "commit the log".
+
+## CI of e388598 and cross-check
+
+- Run 48633534729 (e388598) passed on linux-amd64, windows-amd64 and macos-universal.
+- The user: "do a crosscheck".
+- Versions agree (wails.json, README, SPEC, PLAN: 1.2.6); the styles imported by main.js are the files in styles/; CLAUDE.md names every new module.
+- Fixed, older than v1.2.6: SPEC §5's file list lacked 12 modules (qa.js, cost.js, vmshare.js, …), README's lacked 5
+  (activelimit.js, costhistory.js, intervals.js, resize.js, sidebarcolors.js): both lists complete now.
+- The user: "yes commit".
