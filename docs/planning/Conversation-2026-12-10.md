@@ -98,3 +98,8 @@
 - Fixed, older than v1.2.6: SPEC §5's file list lacked 12 modules (qa.js, cost.js, vmshare.js, …), README's lacked 5
   (activelimit.js, costhistory.js, intervals.js, resize.js, sidebarcolors.js): both lists complete now.
 - The user: "yes commit".
+
+## CI of 5121d88
+
+- Run 48636546060 (5121d88) passed on linux-amd64, windows-amd64 and macos-universal; release skipped.
+- The user: "commit the log".
