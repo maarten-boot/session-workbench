@@ -29,3 +29,16 @@
 - GUI tests with these windows: repocheck, costhistory, cost, settings, dockerwin, container, compose, sidebarcolors, checks, activelimit, about, examples, idle pass.
   repocheck and dockerwin needed new positions: the browser's corner grip had made windows slightly off from the drag
   (the window now ends exactly where dragged: Save 200 right and 120 down); the drag keeps the focus, so repocheck presses Return again.
+
+## CI of 3e4cd93 (v1.2.5)
+
+- The user pushed dafef6b and 3e4cd93 together.
+- The scratchpad (with poll.sh) had been cleared: poll.sh written again in the new scratchpad.
+- Build run 48526937724 passed on the first attempt: linux-amd64, windows-amd64 and macos-universal (notices up to date); release skipped.
+
+## Cross-check v1.2.5
+
+- The user: "do a crosscheck".
+- SPEC F18a and §4.7, PLAN, README, TUTORIAL and Tests.md checked against costhistory.js, resize.js, ui.js, main.js, index.html and style.css: they agree.
+- One fix: SPEC wrote *falling −n%* (a minus sign); the app and README show *falling -25%* (a hyphen): SPEC now says *falling -n%*.
+- The quick switcher still resizes at its corner only (SPEC L150, README): as intended, not one of the movable windows.

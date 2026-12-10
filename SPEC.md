@@ -590,7 +590,7 @@ host's `local_prefix`), e.g. `~/share-local/workspace`.
   `App.CostHistory`: each session's dollars per day from the ledger, asked for when the Cost page
   opens). The Cost table's last column, *Last 12 weeks*: small bars of the cost per ISO week
   (Monday to Sunday, the current week last) and the trend in words: the last 4 weeks (28 days up
-  to today) against the 4 before; within ±15% *steady*, else *rising +n%* (bold) or *falling −n%*;
+  to today) against the 4 before; within ±15% *steady*, else *rising +n%* (bold) or *falling -n%*;
   *new* when nothing before, *not used* when nothing in either; its tooltip gives both amounts.
   It is a button: it opens *Cost history: <session>* over Settings, like an RRD from fine to coarse:
   the last 30 days per day, the last 26 weeks per week, every month from the first with a reply;
