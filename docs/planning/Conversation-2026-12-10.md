@@ -80,3 +80,12 @@
   Fixes: comments that named main.js or style.css for code that moved (vmshare.js → dialogs.js, ui.js → styles/windows.css,
   styles/settings.css → dialogs.js moveWindow); PLAN said main.js has 998 lines, it has 1010 with the style imports.
 - The user: "yes commit".
+
+## CI of 9d0235a and v1.2.6
+
+- The user pushed 9d0235a and tagged it v1.2.6.
+- Main run 48574454936 passed on linux-amd64, windows-amd64 and macos-universal.
+- Tag run 48574463254: linux-amd64 and windows-amd64 passed, macos-universal was cancelled, so the release job was skipped (no v1.2.6 release yet).
+- The user reran the failed job; macos-universal passed and the release job published v1.2.6 (.tar.gz, .zip for Windows and macOS, .deb, .rpm).
+- Artifact check after the release: 3 releases (v1.2.4 … v1.2.6), no artifacts older than 14 days: nothing to clean up.
+- The user: "commit the log".
