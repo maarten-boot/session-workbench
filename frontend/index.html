@@ -548,7 +548,7 @@
                 <tbody></tbody>
                 <tfoot></tfoot>
             </table>
-            <p class="hint">Started is the first day with a reply of claude counted in the session's transcripts, where its cost begins (— when there is none yet). The cost is counted also when the top bar does not show it: this page, the balloons and the warnings stay up to date. A warning marks the figure in the top bar with ⚠ and shows one desktop notification (once a day, once per usage window). Two sessions in the same folder share its transcripts, so the sum can be more than the top bar's total; the reset only changes the top bar's total.</p>
+            <p class="hint">Started is the first day with a reply of claude counted in the session's transcripts, where its cost begins (— when there is none yet). Last 12 weeks: the cost per week and its trend, the last 4 weeks against the 4 before (within ±15%: steady); click it for the history by day, week and month. The cost is counted also when the top bar does not show it: this page, the balloons and the warnings stay up to date. A warning marks the figure in the top bar with ⚠ and shows one desktop notification (once a day, once per usage window). Two sessions in the same folder share its transcripts, so the sum can be more than the top bar's total; the reset only changes the top bar's total.</p>
             <button type="button" name="reset_cost">Reset the total…</button>
         </section>
         <section class="settings-page" role="tabpanel" data-page="checks">
@@ -638,6 +638,19 @@
         <div class="buttons">
             <button value="ok" class="primary">Save</button>
             <button value="cancel" formnovalidate>Cancel</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="dlg-costhistory" class="wide">
+    <form method="dialog">
+        <h2></h2>
+        <p class="trend-text"></p>
+        <div class="charts"></div>
+        <p class="hint">Each bar is the cost at API prices of that day, week or month (the current week and month are not over yet); hover a bar for its date and amount. The trend compares the last 4 weeks with the 4 before; within ±15% it is steady.</p>
+        <div class="error"></div>
+        <div class="buttons">
+            <button value="cancel" class="primary">Close</button>
         </div>
     </form>
 </dialog>

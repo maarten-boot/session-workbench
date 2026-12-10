@@ -1,6 +1,6 @@
 # Session Workbench — Specification
 
-Status: v1.48 (2026-11-29, app v1.2.4) — SPEC v1.0 was implemented in app v0.6.0. Since then: session folders (F5),
+Status: v1.49 (2026-12-10, app v1.2.5) — SPEC v1.0 was implemented in app v0.6.0. Since then: session folders (F5),
 narrow and resizable sidebar (F6), Claude backups (F7), one instance per config (F8), working
 copies and backups without rsync (F9), desktop notifications (F4), git status and the
 repository check in the Files tab (B5, B6), Notes and Web tabs (N1, W1), notes for all sessions
@@ -29,7 +29,7 @@ the About page and as the app icon (§4.6 About), the day each session's cost st
 the Cost table (F18), a limit on active sessions that warns (F19), Settings with its tabs on the left (§4.6),
 the app's check intervals, message time and notification gap in Settings (§4.6 Checks), a Disconnect
 remembered across restarts (R3), the sidebar's colors (§4.6 Sidebar), and find and replace in the
-notes (N1e).
+notes (N1e), and each session's cost history with its trend (F18a).
 Sections describe the implemented behaviour.
 
 ## 1. Problem
@@ -586,6 +586,17 @@ host's `local_prefix`), e.g. `~/share-local/workspace`.
     writes 1.25× / 2× input, web search $10 per 1000, fast 2×). A model is priced by the
     longest key it starts with. An invalid price is dropped when the config loads. A model
     without a price is left out and the amount it is in shows "≥"; the tooltip names it.
+- F18a. Cost history per session (frontend/src/costhistory.js; `Ledger.History`,
+  `App.CostHistory`: each session's dollars per day from the ledger, asked for when the Cost page
+  opens). The Cost table's last column, *Last 12 weeks*: small bars of the cost per ISO week
+  (Monday to Sunday, the current week last) and the trend in words: the last 4 weeks (28 days up
+  to today) against the 4 before; within ±15% *steady*, else *rising +n%* (bold) or *falling −n%*;
+  *new* when nothing before, *not used* when nothing in either; its tooltip gives both amounts.
+  It is a button: it opens *Cost history: <session>* over Settings, like an RRD from fine to coarse:
+  the last 30 days per day, the last 26 weeks per week, every month from the first with a reply;
+  each bar's tooltip says its date and amount, each chart its highest amount and first and last
+  date; moved by its heading, resized at every side and corner (§4.7); Esc or Close returns to the row's button.
+  Bars in the accent colour, text black (theme); SVG drawn in the app, no chart library.
 - F19. A limit on active sessions (frontend/src/activelimit.js). `[ui] max_active_sessions`
   (Settings → Terminals, *Warn above this many active sessions*; empty or 0: no limit, at most
   1000; a hand-edited value out of range is dropped when the config loads) is how many sessions
@@ -688,7 +699,7 @@ host's `local_prefix`), e.g. `~/share-local/workspace`.
   while it exists; opening it only writes the template if there is no Dockerfile yet; *Save and rebuild* — asks when the
   container runs — streams the build into the window, then removes the container so the next
   connection makes it from the new image; errors name the Dockerfile line when the engine does;
-  the window moves by its heading and resizes by its corner, keeping place and size while the
+  the window moves by its heading and resizes at every side and corner (§4.7), keeping place and size while the
   app runs; the text and the build output have the right-click menu — Cut, Copy, Paste, Select
   all, and Copy all for the output),
   *Stop container…* (asks). Right-click menus opened inside any modal window show above it. Containers keep running when the app quits. Deleting the session
@@ -1105,8 +1116,12 @@ large for one X request, so the 1024 px one never showed.
   repository fingerprint), UI prefs (also editable in a Settings dialog), keybindings, local shell,
   API prices (`[prices]`, F18).
 - The Settings dialog, Add/Edit host, VM share setup… (F2c) and the repository check's Details…
-  (B6; its list shows whole, the window scrolls when it does not fit) move by their heading and resize
-  by their corner, like the Dockerfile and Services windows (C6, C7). Each is fixed where it
+  (B6; its list shows whole, the window scrolls when it does not fit) and the cost history (F18a) move
+  by their heading and resize at every side and corner, like the Dockerfile and Services windows
+  (C6, C7): within 6 px of an edge, inside or just outside it (over the backdrop: a scroll bar
+  takes the mouse inside), 12 px of a corner, the cursor shows the direction and a drag moves that
+  side or corner (ui.js resizable, resize.js), not below the window's minimum nor above its
+  maximum, inside the app's window; a grip is drawn in the bottom right corner. Each is fixed where it
   opens (a page or field that changes its height grows it downwards) and keeps its place and
   size while the app runs, not across restarts; its top stays in the window, with at least 80 px
   of its width and 40 px of its height showing (the heading stays reachable).

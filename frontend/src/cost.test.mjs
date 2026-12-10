@@ -71,11 +71,11 @@ test('sessionCost', () => {
 test('costRows', () => {
     const {rows, sum} = costRows([{id: 'a', name: 'A', host: 'h'}, {id: 'b', name: 'B', host: 'h'}],
         {sessions: {a: {today: 1, total: 5, first: '2026-11-03'}}});
-    assert.deepEqual(rows, [{name: 'A', host: 'h', first: '2026-11-03', today: 1, total: 5},
-        {name: 'B', host: 'h', first: '', today: 0, total: 0}]);
+    assert.deepEqual(rows, [{id: 'a', name: 'A', host: 'h', first: '2026-11-03', today: 1, total: 5},
+        {id: 'b', name: 'B', host: 'h', first: '', today: 0, total: 0}]);
     assert.deepEqual(sum, {today: 1, total: 5});
     // Before the first count (no summary yet): all empty.
-    assert.deepEqual(costRows([{id: 'a', name: 'A', host: 'h'}], null).rows, [{name: 'A', host: 'h', first: '', today: 0, total: 0}]);
+    assert.deepEqual(costRows([{id: 'a', name: 'A', host: 'h'}], null).rows, [{id: 'a', name: 'A', host: 'h', first: '', today: 0, total: 0}]);
 });
 
 test('the Cost table sorts by the start day, sessions without one last', () => {

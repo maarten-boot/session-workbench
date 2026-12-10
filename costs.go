@@ -170,6 +170,15 @@ func costRead(ctx context.Context, host string, items []cost.Item, known map[str
 func (a *App) costChanged() { wruntime.EventsEmit(a.ctx, "cost", a.CostSummary()) }
 
 // CostSummary is today's and the total cost (and per session) at API prices.
+// CostHistory is each session's cost per day (session id → day →
+// dollars), for the Cost page's history (SPEC F18a).
+func (a *App) CostHistory() map[string]map[string]float64 {
+	table := cost.Table(a.sessions.Config().Prices)
+	a.cost.mu.Lock()
+	defer a.cost.mu.Unlock()
+	return a.cost.ledger.History(table)
+}
+
 func (a *App) CostSummary() cost.Summary {
 	table := cost.Table(a.sessions.Config().Prices)
 	a.cost.mu.Lock()

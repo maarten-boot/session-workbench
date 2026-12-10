@@ -70,6 +70,10 @@ export function CopyImage(arg1) {
   return window['go']['main']['App']['CopyImage'](arg1);
 }
 
+export function CostHistory() {
+  return window['go']['main']['App']['CostHistory']();
+}
+
 export function CostSummary() {
   return window['go']['main']['App']['CostSummary']();
 }

@@ -59,7 +59,7 @@ drag 935 659 1035 809                           # the corner: 100 wider, 150 tal
 shot 2b-resized
 crop 2a-moved 60x60+1005+779 corner-2a; crop 2b-resized 60x60+1005+779 corner-2b
 check "details: the corner is where it was dragged to" bash -c "$(declare -f same); OUT=$OUT; ! same corner-2a corner-2b"
-xdotool mousemove 953 602 click 1; sleep 1.5  # Mark as reviewed (where the move put it)
+k Return; sleep 1.5                             # Mark as reviewed (the drags keep its focus)
 shot 3-reviewed                                 # warning gone
 printf '#!/bin/sh\ntouch %s\necho changed\n' "$OUT/HOOK-RAN" >$B/.git/hooks/pre-push   # the agent changes it
 k ctrl+alt+2; sleep 1; k ctrl+alt+1; sleep 2

@@ -99,7 +99,7 @@ export function sessionCost(a) {
 export function costRows(sessions, s) {
     const rows = sessions.map(d => {
         const a = s?.sessions?.[d.id];
-        return {name: d.name, host: d.host, first: a?.first ?? '', today: a?.today ?? 0, total: a?.total ?? 0};
+        return {id: d.id, name: d.name, host: d.host, first: a?.first ?? '', today: a?.today ?? 0, total: a?.total ?? 0};
     });
     const sum = rows.reduce((a, r) => ({today: a.today + r.today, total: a.total + r.total}), {today: 0, total: 0});
     return {rows, sum};

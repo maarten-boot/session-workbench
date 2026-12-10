@@ -3,6 +3,7 @@ package cost
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"math"
 	"os"
 	"os/exec"
@@ -308,5 +309,44 @@ func TestFirstDay(t *testing.T) {
 	b, _ := json.Marshal(s.Sessions["s-a"])
 	if !strings.Contains(string(b), `"first":"2026-10-28"`) || !strings.Contains(string(b), `"total":`) {
 		t.Errorf("JSON %s", b)
+	}
+}
+
+// TestHistory (SPEC F18a): each session's dollars per day, from all its
+// transcripts (also one kept after shrinking), only days with replies; two
+// transcripts on one day add up; another session's days do not count; a
+// model without a price counts nothing; the days add up to the total.
+func TestHistory(t *testing.T) {
+	opus := map[string]Tokens{"claude-opus-5-5": {Output: 1_000_000}}
+	odd := map[string]Tokens{"no-such-model": {Output: 1_000_000}}
+	l := newLedger(&Ledger{
+		Files: map[string]*File{
+			"h\t/p/a/conv1.jsonl":          {Days: map[string]map[string]Tokens{"2026-11-12": opus, "2026-11-03": opus}},
+			"h\t/p/a/conv2.jsonl":          {Days: map[string]map[string]Tokens{"2026-11-12": opus}},
+			"h\t/p/a/conv3.jsonl\t~123456": {Days: map[string]map[string]Tokens{"2026-10-28": opus}},
+			"h\t/p/a/odd.jsonl":            {Days: map[string]map[string]Tokens{"2026-11-20": odd}},
+			"h\t/p/b/conv.jsonl":           {Days: map[string]map[string]Tokens{"2026-09-01": opus}},
+		},
+		Dirs: map[string][]string{"s-a": {"h\t/p/a"}, "s-none": {"h\t/p/none"}},
+	})
+	table := Table(nil)
+	one, ok := Dollars(table, "claude-opus-5-5", Tokens{Output: 1_000_000})
+	if !ok || one <= 0 {
+		t.Fatalf("no price for opus: %v %v", one, ok)
+	}
+	h := l.History(table)
+	want := map[string]float64{"2026-10-28": one, "2026-11-03": one, "2026-11-12": 2 * one, "2026-11-20": 0}
+	if !maps.Equal(h["s-a"], want) {
+		t.Errorf("s-a %v, want %v", h["s-a"], want)
+	}
+	if len(h["s-none"]) != 0 {
+		t.Errorf("s-none %v", h["s-none"])
+	}
+	sum := 0.0
+	for _, d := range h["s-a"] {
+		sum += d
+	}
+	if total := l.Summary(table, time.Date(2026, 12, 1, 12, 0, 0, 0, time.Local)).Sessions["s-a"].Total; math.Abs(sum-total) > 1e-9 {
+		t.Errorf("days add up to %v, total %v", sum, total)
 	}
 }

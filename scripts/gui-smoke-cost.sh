@@ -86,9 +86,9 @@ shot 5-cost-page
 row() { convert $OUT/$1.png -crop 416x22+475+$2 +repage $OUT/$1-r$2.png; }
 same() { [ "$(compare -metric AE $OUT/$1.png $OUT/$2.png null: 2>&1 | cut -d" " -f1)" = 0 ]; }
 differ() { ! same "$@"; }
-xdotool mousemove 866 368 click 1; sleep 1; xdotool mousemove 700 860; sleep 0.5
+xdotool mousemove 755 368 click 1; sleep 1; xdotool mousemove 700 860; sleep 0.5
 shot 5a-total-down; row 5a-total-down 383; row 5a-total-down 408
-xdotool mousemove 866 368 click 1; sleep 1; xdotool mousemove 700 860; sleep 0.5
+xdotool mousemove 755 368 click 1; sleep 1; xdotool mousemove 700 860; sleep 0.5
 shot 5b-total-up; row 5b-total-up 383; row 5b-total-up 408
 check "Total sorts largest first, then smallest first" same 5a-total-down-r408 5b-total-up-r383
 check "the second click turns the order round" same 5a-total-down-r383 5b-total-up-r408
@@ -98,9 +98,9 @@ shot 5c-reopened; row 5c-reopened 383
 check "the sort is kept" same 5b-total-up-r383 5c-reopened-r383
 # Started (the first day counted): "costs" has one, "other" none (—), so
 # "costs" comes first oldest first and newest first: no start day stays last.
-xdotool mousemove 690 368 click 1; sleep 1; xdotool mousemove 700 860; sleep 0.5
+xdotool mousemove 628 368 click 1; sleep 1; xdotool mousemove 700 860; sleep 0.5
 shot 5d-started-up; row 5d-started-up 383
-xdotool mousemove 690 368 click 1; sleep 1; xdotool mousemove 700 860; sleep 0.5
+xdotool mousemove 628 368 click 1; sleep 1; xdotool mousemove 700 860; sleep 0.5
 shot 5e-started-down; row 5e-started-down 383
 check "Started: the session without a start day is last both ways" same 5d-started-up-r383 5e-started-down-r383
 # Only the name cell: the columns widen with the ▲/▼ of another heading.
@@ -109,20 +109,20 @@ convert $OUT/5e-started-down-r383.png -crop 80x22+0+0 +repage $OUT/5e-name.png
 check "Started: first is the session with a cost (costs, not other)" same 5a-name 5e-name
 xdotool mousemove 630 232 click 1; xdotool type --delay 20 '10'      # today: warn at $10
 xdotool mousemove 960 232 click 1; xdotool type --delay 20 '20'      # 5-hour: warn at 20%
-xdotool mousemove 1090 654 click 1; sleep 2                         # Save
+xdotool mousemove 1090 671 click 1; sleep 2                         # Save
 shot 6-warnings
 check "the daily limit is saved" grep -q 'cost_daily_limit = 10' $CFG
 check "the 5-hour limit is saved" grep -q 'usage_5h_limit = 20' $CFG
 # Reset the total from the page: the Top bar row's total goes to $0.00.
 cost_page
-xdotool mousemove 538 602 click 1; sleep 1; k Return; sleep 1.5
+xdotool mousemove 538 619 click 1; sleep 1; k Return; sleep 1.5
 shot 7-reset
 check "the reset is kept" grep -q '"reset_at"' $LEDGER
 k Escape; sleep 0.5
 # Turned off: the figure goes.
 cost_page
 xdotool mousemove 483 152 click 1; sleep 0.3                        # Show what claude cost: off
-xdotool mousemove 1090 654 click 1; sleep 2                         # Save
+xdotool mousemove 1090 671 click 1; sleep 2                         # Save
 shot 8-hidden
 check "Settings saves it off" grep -q 'show_cost = false' $CFG
 # Hidden, it is still counted: a new reply reaches the ledger and the Cost page.

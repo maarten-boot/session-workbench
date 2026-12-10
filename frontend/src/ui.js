@@ -1,6 +1,7 @@
 // Shared DOM helpers.
 
 import {ClipboardGetText, ClipboardSetText} from '../wailsjs/runtime/runtime';
+import {edgeAt, resized} from './resize.js';
 import {messageMs} from './intervals';
 
 export const $ = sel => document.querySelector(sel);
@@ -244,11 +245,59 @@ export function textMenu(x, y, field) {
     ]);
 }
 
-// movable lets a dialog be dragged by its heading. pin, called after
-// showModal, fixes the dialog where it is (or where it was dragged to
-// before), so that resizing grows it to the right and down instead of
-// around its centre; it stays inside the window.
+// resizable lets a dialog be resized from every side and corner: the
+// cursor shows where, a drag there moves that side (SPEC §4.7).
+function resizable(dlg) {
+    const px = v => parseFloat(v) || 0;
+    // The edge under the mouse, for the cursor (style.css: also on the
+    // backdrop, the part just outside the window).
+    const mark = edge => edge ? dlg.dataset.resize = edge : delete dlg.dataset.resize;
+    let dragging = false;
+    dlg.addEventListener('pointermove', e => {
+        if (!dragging) mark(edgeAt(dlg.getBoundingClientRect(), e.clientX, e.clientY));
+    });
+    dlg.addEventListener('pointerleave', () => {
+        if (!dragging) mark('');
+    });
+    dlg.addEventListener('pointerdown', e => {
+        const r = dlg.getBoundingClientRect();
+        const edge = edgeAt(r, e.clientX, e.clientY);
+        if (e.button !== 0 || !edge) return;
+        e.preventDefault();
+        e.stopPropagation();
+        // Sizes in the style are of the content box (or the border box):
+        // the outer box is that plus padding and border (pad).
+        const cs = getComputedStyle(dlg);
+        const pad = cs.boxSizing === 'border-box' ? {x: 0, y: 0} : {x: r.width - px(cs.width), y: r.height - px(cs.height)};
+        const min = {width: (px(cs.minWidth) || 200) + pad.x, height: (px(cs.minHeight) || 120) + pad.y};
+        const max = {width: cs.maxWidth === 'none' ? innerWidth : px(cs.maxWidth) + pad.x,
+            height: cs.maxHeight === 'none' ? innerHeight : px(cs.maxHeight) + pad.y};
+        const x0 = e.clientX, y0 = e.clientY;
+        dragging = true;
+        dlg.setPointerCapture(e.pointerId);
+        const move = ev => {
+            const b = resized(r, edge, ev.clientX - x0, ev.clientY - y0, min, max, innerWidth, innerHeight);
+            Object.assign(dlg.style, {margin: '0', left: b.left + 'px', top: b.top + 'px',
+                width: (b.width - pad.x) + 'px', height: (b.height - pad.y) + 'px'});
+        };
+        const up = () => {
+            dlg.removeEventListener('pointermove', move);
+            dlg.removeEventListener('pointerup', up);
+            dragging = false;
+            mark('');
+        };
+        dlg.addEventListener('pointermove', move);
+        dlg.addEventListener('pointerup', up);
+    });
+}
+
+// movable lets a dialog be dragged by its heading and resized from every
+// side and corner. pin, called after showModal, fixes the dialog where it
+// is (or where it was dragged to before), so that a page of another height
+// grows it downwards instead of around its centre; it stays inside the
+// window.
 export function movable(dlg) {
+    resizable(dlg);
     const head = dlg.querySelector('h2');
     head.classList.add('drag-handle');
     head.title = 'Drag to move the window';

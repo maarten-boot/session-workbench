@@ -51,6 +51,8 @@ export function ContainerStopBuild(arg1:string):Promise<void>;
 
 export function CopyImage(arg1:string):Promise<void>;
 
+export function CostHistory():Promise<Record<string, Record<string, number>>>;
+
 export function CostSummary():Promise<cost.Summary>;
 
 export function CreatePage(arg1:string,arg2:string):Promise<notes.Note>;

@@ -25,6 +25,7 @@ import {idleLabel, idleOptions} from './idle';
 import {addWarning, limitMark} from './activelimit';
 import {every, setIntervals} from './intervals';
 import {DOTS, applySidebarColors, dotWarnings, expand, minText, paint} from './sidebarcolors';
+import {barChart, daily, localDay, monthly, trend, trendTitle, weekly} from './costhistory';
 import {COST_COLUMNS, costParts, costRows, dollars, nextCostSort, sessionCost, sortCostRows, usageText, warnings} from './cost';
 import {STATES, keepKnown, matches, parseTags, tagCounts, toggleTag} from './tags';
 import {
@@ -37,7 +38,7 @@ import {
     AutosaveStatus, QuitSaving, QuitNow, NotesTodos, QAModels, QAFindClaude,
     ContainerDockerfile, SaveContainerDockerfile, ContainerRebuild, ContainerStopBuild, ContainerStop, ContainerRemove,
     ContainerCompose, SaveContainerCompose, ContainerComposeApply, SetSessionActive, SetSessionDisconnected,
-    SwitchTargets, SwitchHost, Requirements, SaveRequirements, CheckRequirements, IdleStopped, SessionShown, StopClaude, ResumeClaude, CostSummary, ResetCost, ExampleCommands,
+    SwitchTargets, SwitchHost, Requirements, SaveRequirements, CheckRequirements, IdleStopped, SessionShown, StopClaude, ResumeClaude, CostSummary, CostHistory, ResetCost, ExampleCommands,
     ContainerEngineInfo, ExportParts, ExportSession, ImportOpen, ImportSession, Profile, CheckShare, VMShareGuide,
 } from '../wailsjs/go/main/App';
 
@@ -2260,7 +2261,7 @@ async function vmShareDialog(local, remote) {
 // moveWindow makes a dialog movable by its heading (ui.js movable) once;
 // with its CSS resize corner, the size and place it was given stay for
 // the next time in this run of the app (Settings, host dialog, VM share,
-// repository check).
+// repository check, cost history).
 const movableDialogs = new WeakMap();
 function moveWindow(dlg) {
     if (!movableDialogs.has(dlg)) movableDialogs.set(dlg, movable(dlg));
@@ -3232,6 +3233,9 @@ async function resumeClaude(s) {
 // session's cost with their sum and the top bar's figures.
 function costPage(dlg, f, ui) {
     const page = dlg.querySelector('.settings-page[data-page="cost"]');
+    // Each session's cost per day, for the Last 12 weeks column and the
+    // history window (SPEC F18a); asked for when the page is filled.
+    let history = {};
     f.cost_daily_limit.value = ui.cost_daily_limit || '';
     f.usage_5h_limit.value = ui.usage_5h_limit || '';
     f.usage_7d_limit.value = ui.usage_7d_limit || '';
@@ -3245,7 +3249,7 @@ function costPage(dlg, f, ui) {
         const row = (cells, className = '') => el('tr', {className}, ...cells);
         // The headings sort (SPEC F18): a click sorts by that column, again
         // turns it round; ▲/▼ and aria-sort say how, not only a colour.
-        page.querySelector('.cost-table thead').replaceChildren(row(COST_COLUMNS.map(c => {
+        page.querySelector('.cost-table thead').replaceChildren(row([...COST_COLUMNS.map(c => {
             const on = sort.key === c.key;
             const th = el('th', {className: c.num ? 'num' : ''},
                 el('button', {
@@ -3261,19 +3265,35 @@ function costPage(dlg, f, ui) {
                 }));
             th.setAttribute('aria-sort', on ? (sort.desc ? 'descending' : 'ascending') : 'none');
             return th;
-        })));
+        }), el('th', {textContent: 'Last 12 weeks', title: 'The cost per week and its trend; click for the history'})]));
+        const today = localDay();
+        // The last 12 weeks as small bars and the trend in words, a button
+        // that opens the session's history.
+        const weeks = r => {
+            const days = history[r.id] ?? {};
+            const t = trend(days, today);
+            const b = el('button', {type: 'button', className: 'cost-spark', title: `${trendTitle(t)}. Click for ${r.name}'s cost history`},
+                barChart(weekly(days, today, 12), {width: 72, height: 14, name: `${r.name}, last 12 weeks`}),
+                el('span', {className: `trend ${t.kind}`, textContent: t.text}));
+            b.onclick = () => costHistoryDialog(r, days, b);
+            return el('td', {}, b);
+        };
         // Started: the first day with a reply counted, the start of the
         // session's cost (SPEC F18); — when there is none yet.
         const started = first => first ? td(first, 'day') :
             el('td', {textContent: '—', className: 'day', title: 'No reply of claude counted for this session yet'});
         page.querySelector('.cost-table tbody').replaceChildren(...sortCostRows(rows, sort).map(r =>
-            row([td(r.name), td(r.host), started(r.first), td(dollars(r.today), 'num'), td(dollars(r.total), 'num')])));
+            row([td(r.name), td(r.host), started(r.first), td(dollars(r.today), 'num'), td(dollars(r.total), 'num'), weeks(r)])));
         const earliest = rows.map(r => r.first).filter(Boolean).sort()[0] ?? '';
         page.querySelector('.cost-table tfoot').replaceChildren(
-            row([td('Sum'), td(''), td(earliest, 'day'), td(dollars(sum.today), 'num'), td(dollars(sum.total), 'num')], 'sum'),
-            row([td('Top bar'), td(s?.since ? 'total since' : ''), td(s?.since ?? '', 'day'), td(dollars(s?.today), 'num'), td(dollars(s?.total), 'num')], 'top'));
+            row([td('Sum'), td(''), td(earliest, 'day'), td(dollars(sum.today), 'num'), td(dollars(sum.total), 'num'), td('')], 'sum'),
+            row([td('Top bar'), td(s?.since ? 'total since' : ''), td(s?.since ?? '', 'day'), td(dollars(s?.today), 'num'), td(dollars(s?.total), 'num'), td('')], 'top'));
     };
     fill();
+    CostHistory().then(h => {
+        history = h ?? {};
+        fill();
+    }).catch(() => {});
     page.querySelector('button[name=reset_cost]').onclick = () => confirmDialog({
         title: 'Reset the total cost',
         text: 'The top bar\'s total counts again from now. Today\'s cost and each session\'s stay as they are.',
@@ -3284,6 +3304,29 @@ function costPage(dlg, f, ui) {
             fill();
         },
     });
+}
+
+// costHistoryDialog shows a session's cost by day (30), week (26) and month
+// (all), like an RRD, with its trend (SPEC F18a). It moves and resizes. It
+// opens over Settings: closing it gives the focus back to opener.
+function costHistoryDialog(r, days, opener) {
+    const dlg = $('#dlg-costhistory');
+    const today = localDay();
+    const t = trend(days, today);
+    dlg.querySelector('h2').textContent = `Cost history: ${r.name}`;
+    dlg.querySelector('.trend-text').textContent = `Trend: ${t.text}. ${trendTitle(t)}. Total ${dollars(r.total)}` +
+        (r.first ? `, since ${r.first}.` : '.');
+    const chart = (title, bars) => el('figure', {className: 'cost-history-chart'},
+        el('figcaption', {textContent: title}),
+        barChart(bars, {width: 560, height: 110, labels: true, name: `${r.name}, ${title}`}));
+    dlg.querySelector('.charts').replaceChildren(
+        chart('Last 30 days', daily(days, today, 30)),
+        chart('Last 26 weeks', weekly(days, today, 26)),
+        chart('Months', monthly(days, today)));
+    dlg.addEventListener('close', () => opener?.focus(), {once: true});
+    dlg.showModal();
+    moveWindow(dlg).pin();
+    dlg.querySelector('button[value=cancel]').focus();
 }
 
 // addExampleCommands offers the example commands the list lacks (same

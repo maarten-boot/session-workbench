@@ -1,0 +1,31 @@
+# Conversation 2026-12-10
+
+## Cost history per session (v1.2.5)
+
+- dafef6b (the log of fb18fef's CI) was not pushed yet when this started; it goes with the next push.
+- The user: "could we add a cost graph per project (possibly rrd like) so we can see historically when each project was used and if the trend is cost rising/falling/steady ?"
+- The ledger already keeps tokens per day per transcript (as far back as the transcripts go): nothing new to collect.
+- Asked; the user chose: per session; both a column in the Cost table and a window; the last 4 weeks against the 4 before, ±15% steady; v1.2.5.
+- Go: Ledger.History (dollars per session and day; TestHistory), App.CostHistory, asked for when the Cost page opens.
+- Frontend: costhistory.js (daily, ISO weekly, monthly, trend, SVG bar charts; costhistory.test.mjs);
+  Cost table column *Last 12 weeks* (bars and the trend in words, a button); window *Cost history* (30 days, 26 weeks, all months),
+  movable and resizable, over Settings; closing gives the focus back to the button (the shared dialog helper would send it to the terminal).
+- Fixed while testing: the column heading went in as the row's class name (missing heading); the button made the rows taller
+  (now as low as text); gui-smoke-cost follows the moved headings, Reset and Save.
+- gui-smoke-costhistory: replies over 8 weeks give bars and "rising +150%"; the window's charts; Esc back. gui-smoke-cost and -settings pass.
+- The tutorial's Cost screenshot retaken (the others of that step differed only in dates and figures).
+- Version 1.2.5: wails.json, README, SPEC, PLAN, TUTORIAL, Tests.md.
+
+## Resize from every side and corner (v1.2.5)
+
+- The user: "currently the settings pane is only resizable from the bottom right corner, can we make it resizable also from all sides and all corners ?"
+- Done for every window that moves by its heading (Settings, host, VM share, repository check, cost history, Dockerfile, Services),
+  in the shared movable(): ui.js resizable with resize.js (edgeAt, resized; resize.test.mjs); the browser's own corner grip removed, a grip drawn instead.
+- First tries: the size set was the content box, so the window came out 42 px wider and 38 px taller than dragged (fixed: padding and border subtracted);
+  the host dialog's right edge could not be grabbed (its scroll bar takes the mouse): the zone now reaches 6 px outside the edge,
+  where a modal dialog gets the backdrop's events; the cursor shows there too (data-resize, also on ::backdrop).
+- gui-smoke-dialogs measures the window's edges after dragging each side; the old pixel-crop check had passed for the host dialog
+  without it resizing at all (the shadow differed).
+- GUI tests with these windows: repocheck, costhistory, cost, settings, dockerwin, container, compose, sidebarcolors, checks, activelimit, about, examples, idle pass.
+  repocheck and dockerwin needed new positions: the browser's corner grip had made windows slightly off from the drag
+  (the window now ends exactly where dragged: Save 200 right and 120 down); the drag keeps the focus, so repocheck presses Return again.

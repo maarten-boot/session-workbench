@@ -278,7 +278,7 @@ Open Settings with **Settings…** at the bottom of the session list,
 Have a look before your first session; everything has a sensible default.
 Its pages are listed on the left; click one to open it
   (or, on a focused one, Up and Down).
-Drag its title to move it, and its bottom right corner to make it larger;
+Drag its title to move it, and any side or corner to resize it;
   the host dialogs and the repository check's Details… work the same way.
 It keeps that place and size until you quit the app.
 
@@ -718,6 +718,8 @@ Click the figure for Settings → Cost:
 Each session's cost, the day it started (its first reply of claude counted), a sum,
   a reset of the total,
   a table you sort by clicking a heading (again turns it round),
+  each session's last 12 weeks as small bars with its trend (*rising*, *falling* or *steady*:
+  the last 4 weeks against the 4 before; click it for its history by day, week and month),
   and **warnings**: when today's cost or the usage reaches a limit you set,
   that part of the figure turns red with a ⚠, and a desktop notification tells you once.
 

@@ -260,6 +260,41 @@ func (l *Ledger) partial(table map[string]config.Price, files []*File, day strin
 	return false
 }
 
+// sessionFiles are the transcripts in a session's project folders.
+func (l *Ledger) sessionFiles(dirs []string) []*File {
+	var mine []*File
+	for key, f := range l.Files {
+		for _, d := range dirs {
+			if strings.HasPrefix(key, d+"/") {
+				mine = append(mine, f)
+				break
+			}
+		}
+	}
+	return mine
+}
+
+// History is each session's cost per day in dollars (session id → day →
+// dollars; only days with replies), for the cost history (SPEC F18a).
+// Models without a price count nothing, as in Summary.
+func (l *Ledger) History(table map[string]config.Price) map[string]map[string]float64 {
+	unpriced := map[string]bool{}
+	h := map[string]map[string]float64{}
+	for id, dirs := range l.Dirs {
+		mine := l.sessionFiles(dirs)
+		days := map[string]float64{}
+		for _, f := range mine {
+			for d := range f.Days {
+				if _, done := days[d]; !done {
+					days[d] = price(table, l.all(mine, d), unpriced)
+				}
+			}
+		}
+		h[id] = days
+	}
+	return h
+}
+
 // Summary is today's and the total cost, and per session.
 func (l *Ledger) Summary(table map[string]config.Price, now time.Time) Summary {
 	today := Day(now)
@@ -280,15 +315,7 @@ func (l *Ledger) Summary(table map[string]config.Price, now time.Time) Summary {
 		s.Since = l.ResetAt.Local().Format("2006-01-02 15:04")
 	}
 	for id, dirs := range l.Dirs {
-		var mine []*File
-		for key, f := range l.Files {
-			for _, d := range dirs {
-				if strings.HasPrefix(key, d+"/") {
-					mine = append(mine, f)
-					break
-				}
-			}
-		}
+		mine := l.sessionFiles(dirs)
 		s.Sessions[id] = SessionAmount{
 			Amount: Amount{Today: price(table, l.all(mine, today), unpriced),
 				Total: price(table, l.all(mine, ""), unpriced)},

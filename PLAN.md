@@ -184,6 +184,25 @@ implementation differs from the original plan.
 - v0.9.7: Settings → Q&A: the defaults — who answers (`qa_engine`), the Claude API model
   (`qa_model`, the API's models suggested), the Claude Code model (new `qa_claude_model`) and
   program (`qa_claude`, with where it is found). Tested in gui-smoke-qa.sh.
+- v1.2.5 (2026-12-10): windows resize at every side and corner (SPEC §4.7). The user: "currently
+  the settings pane is only resizable from the bottom right corner, can we make it resizable also
+  from all sides and all corners ?" For every window that moves (Settings, host, VM share,
+  repository check, cost history, Dockerfile, Services): the browser's corner grip replaced by
+  ui.js resizable and resize.js (edgeAt, resized): 6 px from an edge, also just outside it
+  (a modal dialog gets the backdrop's events; inside, a scroll bar would take them: the host
+  dialog could not be grabbed at its right edge), 12 px from a corner; the cursor via data-resize
+  (also on ::backdrop); sizes converted between the outer box and the content box (first try made
+  the window 42 px too wide); a grip drawn in the corner. The quick switcher keeps its own corner.
+  Tests: resize.test.mjs, gui-smoke-dialogs measures the edges after each drag.
+- v1.2.5 (2026-12-10): cost history per session (SPEC F18a). The user: "could we add a cost graph
+  per project (possibly rrd like) so we can see historically when each project was used and if
+  the trend is cost rising/falling/steady ?"; chosen: per session, both a column in the Cost table
+  and a window, 4 vs 4 weeks with ±15% steady, v1.2.5. The ledger already keeps tokens per day
+  per transcript: `Ledger.History` prices them per session and day (`App.CostHistory`, asked for
+  when the Cost page opens, not with every minute's update). frontend/src/costhistory.js: days,
+  ISO weeks, months, the trend, SVG bar charts. Cost table: *Last 12 weeks* (bars and the trend in
+  words, a button); *Cost history* window: 30 days, 26 weeks, all months; movable and resizable,
+  over Settings, the focus back on the button. gui-smoke-cost follows the moved headings and buttons.
 - v1.2.4 (2026-11-29): find and replace in the notes (SPEC N1e). The user: "can we add
   find/replace (case sensitive/insensitive) (partioal word/whole word) (regex yes/no) to the
   Notes tab ?" CodeMirror's search panel (`@codemirror/search` 6.7.2, MIT; 6.7.3 was four days

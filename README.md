@@ -14,7 +14,7 @@ read its security section if the agent host can write to your repositories.
 New here? **[docs/TUTORIAL.md](docs/TUTORIAL.md)** takes you from the download to your first
 claude session, with screenshots (`make tutorial-pdf` makes a PDF of it).
 
-Status: v1.2.4: sessions with Local, Files (sizes, dates, sort by name or date), Remote,
+Status: v1.2.5: sessions with Local, Files (sizes, dates, sort by name or date), Remote,
 Notes (page trees with formatting, lists and check lists, spelling, D2 diagrams), Web and Q&A tabs, what changed per release (What's new), Remote tab recordings, session folders and tags,
 themes and color modes, quick switcher, a command menu and a prompts menu in the Local and Remote tabs, editable
 start commands, private shell history per session, activity badges, desktop notifications,
@@ -411,7 +411,7 @@ directory names).
 **Repository check.** If a session's repository contains hooks or settings that git
 on your computer would run (or that redirect pushes), the session gets a ⚠ and the
 Files tab a banner; **Details…** lists each item with why it matters and a command to
-inspect or remove it (drag its heading to move it, its corner to make it larger). An agent host that can write the repository could have planted
+inspect or remove it (drag its heading to move it, any side or corner to resize it). An agent host that can write the repository could have planted
 them. **Mark as reviewed** if they are yours; the warning returns when anything flagged
 changes. The check runs at start, when you switch sessions or return to the window, when
 the Files tab refreshes, when Details… opens, and every two minutes (Settings → Checks). Background:
@@ -621,7 +621,11 @@ Click the figure for **Settings → Cost**: each session's cost today and in tot
 started (the first reply of claude counted; click a heading to sort by it, again to turn it round), with the sum
 and the top bar's own numbers, the usage with its reset times, *Reset the total…* (today
 stays), the settings (hide the figure, or show each session's cost in its balloon in the list) and
-warnings: a daily dollar limit and percentages for the 5-hour and 7-day usage. A reached limit
+warnings: a daily dollar limit and percentages for the 5-hour and 7-day usage.
+The last column, **Last 12 weeks**, shows each session's cost per week as small bars and its trend in
+words: the last 4 weeks against the 4 before, *rising +40%*, *falling -25%* or *steady* (within
+±15%). Click it for the session's **cost history**: the last 30 days per day, the last 26 weeks
+per week and every month, each bar's date and amount in its tooltip. A reached limit
 shows "⚠" in the figure, in red, and one desktop notification (once a day, once per usage
 window). The cost is counted also while the figure is hidden: this page, the balloons and the
 warnings stay up to date. Prices of the current models are built in; add or correct one in the
@@ -798,7 +802,7 @@ computer*; every session under it gets a container built from its own Dockerfile
   needs above the part marked *Needed by Session Workbench* (the user, sshd and Claude Code;
   keep it). **Save and rebuild** builds the image again (the output shows in the window) and
   replaces the container: it asks first when it runs, since its tmux session ends. Drag the
-  window's heading to move it and its lower-right corner to make it larger (it opens there
+  window's heading to move it and any side or corner to resize it (it opens there
   again); right-click the text or the build output for Cut, Copy, Paste and Select all.
 - **Services next to it** (PostgreSQL, MySQL/MariaDB, Redis, MongoDB, nginx, or any other image):
   session menu → **Services (compose)…** edits a [Compose](https://docs.docker.com/compose/)
