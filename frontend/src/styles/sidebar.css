@@ -1,0 +1,221 @@
+/* The sidebar: session rows, hosts, the current session. */
+
+/* --- sidebar --- */
+
+#sidebar {
+    width: var(--sidebar-width, 18.5rem); /* set by dragging #sidebar-resizer */
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+}
+
+#sidebar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 2.6rem;
+    padding: 0 6px 0 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.846rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+}
+
+button.icon {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 1.385rem;
+    line-height: 1;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+button.icon:hover {
+    background: var(--panel-2);
+    color: var(--text-strong);
+}
+
+button.link {
+    background: none;
+    border: none;
+    color: var(--muted);
+    padding: 0;
+    cursor: pointer;
+}
+
+button.link:hover {
+    color: var(--text-strong);
+}
+
+#config-error {
+    margin: 8px;
+    padding: 8px;
+    border-radius: 4px;
+    background: var(--danger-bg);
+    color: var(--danger-text);
+    font-size: 0.923rem;
+    word-break: break-word;
+    white-space: pre-line; /* one problem per line */
+    max-height: 40vh;
+    overflow-y: auto;
+}
+
+#session-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 0;
+}
+
+#sidebar-foot {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-top: 1px solid var(--border);
+    font-size: 0.923rem;
+}
+
+.host-group {
+    margin-bottom: 6px;
+}
+
+.host-head {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 6px 4px 8px;
+    color: var(--muted);
+    font-size: 0.846rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    user-select: none;
+}
+
+.host-head .caret {
+    width: 10px;
+    transition: transform 0.1s;
+}
+
+.host-group.collapsed .caret {
+    transform: rotate(-90deg);
+}
+
+.host-group.collapsed .sessions {
+    display: none;
+}
+
+.host-head .label {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.host-head .more, .session .more {
+    visibility: hidden;
+    font-size: 1.077rem;
+    width: 22px;
+    height: 20px;
+}
+
+.host-head:hover .more, .session:hover .more, .session.active .more {
+    visibility: visible;
+}
+
+.sessions {
+    min-height: 4px;
+}
+
+.session {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 6px 5px 18px;
+    cursor: pointer;
+    border-left: 2px solid transparent;
+}
+
+.session:hover {
+    background: var(--panel-2);
+}
+
+/* The current session stands out: tinted background, thick accent bar, bold name. */
+.session.active {
+    background: var(--focus-selected);
+    border-left: 4px solid var(--selected-bar, var(--accent));
+    padding-left: 16px;
+}
+
+/* A selected-row color from Settings → Sidebar brings its own text color. */
+.session.active .name {
+    color: var(--selected-text, var(--text-strong));
+}
+
+.session.active .sub {
+    color: var(--selected-text, var(--text));
+}
+
+.session.active .name {
+    font-weight: 700;
+}
+
+.session.drop-before {
+    box-shadow: inset 0 2px 0 var(--accent);
+}
+
+.sessions.drop-end {
+    box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.session .dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--dot-idle);
+}
+
+.session .dot.connected {
+    background: var(--dot-connected, var(--ok));
+}
+
+.session .dot.exited {
+    background: var(--dot-exited, var(--warn));
+}
+
+.session .dot.error {
+    background: var(--dot-error, var(--danger));
+}
+
+.session .text {
+    flex: 1;
+    min-width: 0;
+}
+
+.session .name {
+    color: var(--text-strong);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.session .sub {
+    color: var(--muted);
+    font-size: 0.846rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    direction: rtl; /* keep the end of long paths visible */
+    text-align: left;
+}
+
+.session .num {
+    color: var(--faint);
+    font-size: 0.846rem;
+}

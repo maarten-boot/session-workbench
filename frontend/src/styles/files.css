@@ -1,0 +1,170 @@
+/* The Files tab. */
+
+/* --- files tab --- */
+
+.pane.files-pane {
+    padding: 0;
+}
+
+.files {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.files-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 8px 4px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.923rem;
+    color: var(--muted);
+}
+
+.files-root {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    direction: rtl;
+    text-align: left;
+}
+
+.files-sort {
+    flex: none;
+    appearance: none;
+    padding: 2px 22px 2px 6px;
+    background-color: var(--input-bg);
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: right 11px center, right 6px center;
+    background-size: 5px 5px;
+    background-repeat: no-repeat;
+    color: var(--text-strong);
+    border: 1px solid var(--btn-border);
+    border-radius: 4px;
+    font: 0.923rem var(--ui-family, system-ui, sans-serif);
+}
+
+.files-sort option {
+    background: var(--input-bg);
+    color: var(--text-strong);
+}
+
+.files-hidden {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.tree {
+    flex: 1;
+    overflow: auto;
+    padding: 4px 0;
+    outline: none;
+    font-family: var(--mono-family, "DejaVu Sans Mono", "Cascadia Mono", Menlo, monospace);
+    font-size: var(--mono-size, 13px);
+}
+
+.tree .row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 1.7em;
+    padding-right: 12px;
+    white-space: nowrap;
+    cursor: default;
+    user-select: none;
+}
+
+.tree .row:hover {
+    background: var(--panel-2);
+}
+
+.tree .row.selected {
+    background: var(--selected);
+}
+
+.tree:focus .row.selected {
+    background: var(--focus-selected);
+}
+
+.tree .caret {
+    flex: none;
+    width: 14px;
+    color: var(--muted);
+    text-align: center;
+    cursor: pointer;
+}
+
+.tree .row.dir .name {
+    color: var(--dir);
+}
+
+.tree .row.hidden-entry .name {
+    font-style: italic; /* marked without greying the text */
+}
+
+.tree .row.symlink .name {
+    font-style: italic;
+}
+
+/* A symlink leading out of the session directory (possibly planted by the
+   agent host): marked, and opening it is refused. */
+.tree .row.outside .name::after {
+    content: " ↗ outside";
+    color: var(--warn);
+}
+
+.tree .row.note .name {
+    color: var(--muted);
+    font-style: italic;
+}
+
+.tree .row.error .name {
+    color: var(--danger);
+}
+
+.tree .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tree .size, .tree .mtime {
+    flex: none;
+    color: var(--faint);
+    font-size: 0.846rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.tree .size {
+    margin-left: auto;
+    min-width: 5.5em;
+    padding-left: 16px;
+    text-align: right;
+}
+
+.tree .mtime {
+    min-width: 9.5em;
+    padding-left: 14px;
+    text-align: right;
+}
+
+.files-status {
+    min-height: 18px;
+    padding: 3px 12px;
+    border-top: 1px solid var(--border);
+    font-size: 0.923rem;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.files-status.bad {
+    color: var(--danger);
+}

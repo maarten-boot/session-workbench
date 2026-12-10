@@ -1,0 +1,275 @@
+/* The narrow sidebar, backups, the sidebar resize handle, the notes page for all sessions,
+   the balloon, TODO marks, the session dialog's command list. */
+
+/* --- narrow sidebar (Ctrl+Shift+B / the « button): a rail of session
+   markers; the name and path are in the row's tooltip --- */
+
+#sidebar-head .actions {
+    display: flex;
+    gap: 2px;
+}
+
+.session .abbr {
+    display: none;
+    font-weight: 600;
+    font-size: 0.923rem;
+}
+
+body.sidebar-narrow #sidebar {
+    width: 7rem; /* room for the three header buttons */
+}
+
+body.sidebar-narrow #sidebar-head {
+    padding: 0 2px;
+    justify-content: center;
+}
+
+body.sidebar-narrow #sidebar-head .title,
+body.sidebar-narrow #sidebar-foot,
+body.sidebar-narrow .session .text,
+body.sidebar-narrow .session .more,
+body.sidebar-narrow .host-head .more,
+body.sidebar-narrow .folder-head .count,
+body.sidebar-narrow .folder-head .more,
+body.sidebar-narrow .folder-empty {
+    display: none;
+}
+
+body.sidebar-narrow .session .abbr {
+    display: inline;
+    flex: 1;
+}
+
+body.sidebar-narrow .session,
+body.sidebar-narrow .folder-body .session {
+    gap: 5px;
+    padding: 6px 4px 6px 6px;
+}
+
+body.sidebar-narrow .session.active,
+body.sidebar-narrow .folder-body .session.active {
+    padding-left: 4px; /* 6 + 2px border = 4 + 4px border */
+}
+
+body.sidebar-narrow .host-head,
+body.sidebar-narrow .folder-head {
+    padding-left: 4px;
+    gap: 2px;
+}
+
+body.sidebar-narrow .folder-head {
+    padding-left: calc(4px + var(--depth, 0) * 4px); /* subfolders a little in */
+}
+
+body.sidebar-narrow .host-head .label,
+body.sidebar-narrow .folder-head .label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* --- Claude backups: a failed backup marks the host header --- */
+
+.host-head .backup-warn {
+    color: var(--warn);
+    font-size: 1rem;
+}
+
+/* --- sidebar resize handle: a thin strip over the sidebar's right border --- */
+
+#sidebar-resizer {
+    flex: none;
+    width: 6px;
+    margin-left: -3px;
+    margin-right: -3px;
+    position: relative;
+    z-index: 5;
+    cursor: col-resize;
+}
+
+#sidebar-resizer:hover, #sidebar-resizer:focus-visible, body.resizing #sidebar-resizer {
+    background: var(--accent);
+    outline: none;
+}
+
+body.resizing {
+    cursor: col-resize;
+    user-select: none;
+}
+
+body.sidebar-narrow #sidebar-resizer {
+    display: none;
+}
+
+/* --- notes and prompts for all sessions: a page over the main area --- */
+
+#main {
+    position: relative;
+}
+
+#app-notes {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+}
+
+.app-notes-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 2.6rem;
+    padding: 0 6px 0 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+}
+
+.app-notes-hint {
+    margin-left: auto;
+    font-size: 0.923rem;
+}
+
+.app-notes-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+}
+
+.app-notes-editor {
+    position: relative; /* .notes fills it */
+    flex: 1;
+    min-width: 0;
+}
+
+.prompts {
+    width: 24rem;
+    flex: none;
+    overflow-y: auto;
+    border-left: 1px solid var(--border);
+    background: var(--panel);
+    padding: 8px 12px;
+}
+
+.prompts-title {
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.prompt {
+    padding: 8px 0;
+    border-top: 1px solid var(--border);
+}
+
+.prompt-name {
+    font-weight: 600;
+}
+
+.prompt-text {
+    margin: 4px 0 6px;
+    font-size: 0.923rem;
+    white-space: pre-wrap;
+    max-height: 4.5em;
+    overflow: hidden;
+}
+
+.prompt-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.prompt-actions button {
+    padding: 3px 9px;
+    font-size: 0.923rem;
+    border: 1px solid var(--btn-border);
+    border-radius: 4px;
+    background: var(--btn-bg);
+    cursor: pointer;
+}
+
+.prompt-actions button:hover:not(:disabled) {
+    background: var(--btn-hover);
+}
+
+/* --- the balloon with a session's name, path and description --- */
+#balloon {
+    position: fixed;
+    z-index: 90;
+    max-width: 28rem;
+    padding: 8px 12px;
+    background: var(--menu-bg);
+    color: var(--text-strong);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    box-shadow: 0 4px 16px var(--shadow);
+    pointer-events: none;
+    font-size: 0.923rem;
+    overflow-wrap: anywhere;
+}
+
+#balloon .balloon-name {
+    font-weight: 600;
+}
+
+#balloon .balloon-text {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border-strong);
+    white-space: pre-wrap;
+}
+
+/* --- TODO lines in a session's notes: ▲ on the session, its Notes tab and pages --- */
+#tabs .todo-mark {
+    margin-left: 5px;
+    color: var(--danger);
+    font-size: 0.846rem;
+}
+
+.notes-row .todo-mark {
+    flex: none;
+    margin-left: 6px;
+    color: var(--danger);
+    font-size: 0.846rem;
+}
+
+#balloon .balloon-todo {
+    margin-top: 6px;
+}
+
+#balloon .todo-mark {
+    color: var(--danger);
+}
+
+/* The session dialog is narrower: smaller group and name columns. */
+#dlg-session .command-list.grouped .command-row {
+    grid-template-columns: 4.5rem 6rem 1fr auto auto auto auto;
+}
+
+/* With where too: group, name, command, run, where, ↑ ↓ ✕. */
+.command-list.grouped.placed .command-row {
+    grid-template-columns: 6.5rem 8rem 1fr auto auto auto auto auto;
+}
+
+/* The session dialog is too narrow for all of it on one line: group,
+   name, run, where and ↑ ↓ ✕ on the first, the command on its own full
+   line below. */
+#dlg-session .command-list.grouped.placed .command-row {
+    grid-template-columns: 6rem 1fr auto auto auto auto auto;
+    grid-template-areas: "group name run where . . ." "cmd cmd cmd cmd cmd cmd cmd";
+    row-gap: 4px;
+    margin-bottom: 10px;
+}
+
+#dlg-session .command-list.placed .cmd-group { grid-area: group; }
+#dlg-session .command-list.placed .cmd-name { grid-area: name; }
+#dlg-session .command-list.placed .cmd-run-label { grid-area: run; }
+#dlg-session .command-list.placed .cmd-where { grid-area: where; }
+#dlg-session .command-list.placed .cmd-command { grid-area: cmd; }
+
+dialog .command-row select.cmd-where {
+    margin-top: 0;
+    width: auto;
+    padding-right: 22px;
+}

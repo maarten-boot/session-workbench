@@ -1,0 +1,666 @@
+/* The Q&A tab, the Dockerfile and export windows, inactive sessions, requirements, tags,
+   share check, sidebar colours, find and replace in notes, cost history, resizable windows. */
+
+/* Q&A tab: the conversation, then the question box. */
+.qa {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    color: var(--text);
+}
+
+.qa-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.qa-model {
+    flex: 1;
+    display: flex;
+    gap: 8px;
+    min-width: 0;
+}
+
+.qa-model select {
+    max-width: 40%;
+}
+
+.qa-list {
+    flex: 1;
+    overflow: auto;
+    padding: 8px 16px;
+}
+
+.qa-empty {
+    max-width: 60em;
+}
+
+.qa-turn {
+    margin: 10px 0 16px;
+    max-width: 80em;
+}
+
+.qa-question {
+    padding: 6px 10px;
+    border-radius: 4px;
+    background: var(--panel);
+    white-space: pre-wrap;
+}
+
+.qa-answer {
+    padding: 6px 10px 0;
+}
+
+.qa-text {
+    margin: 6px 0;
+    line-height: 1.45;
+}
+
+/* Markdown in answers: only the app's text colors (black on white). */
+.qa-p, .qa-li > span:last-child {
+    white-space: pre-wrap;
+}
+
+.qa-p {
+    margin: 6px 0;
+}
+
+.qa-h {
+    margin: 12px 0 6px;
+    font-weight: bold;
+    color: var(--text-strong);
+}
+
+.qa-h1 { font-size: 1.4em; }
+.qa-h2 { font-size: 1.25em; }
+.qa-h3 { font-size: 1.1em; }
+
+.qa-ul {
+    margin: 6px 0;
+}
+
+.qa-li {
+    display: flex;
+    gap: 0.5em;
+    margin: 2px 0;
+}
+
+.qa-bullet {
+    flex: none;
+    min-width: 1.2em;
+    text-align: right;
+}
+
+.qa-quote {
+    margin: 6px 0;
+    padding: 0 0 0 10px;
+    border-left: 3px solid var(--border-strong);
+}
+
+.qa-rule {
+    border: none;
+    border-top: 1px solid var(--border-strong);
+    margin: 10px 0;
+}
+
+.qa-inline-code {
+    font-family: var(--mono-family, monospace);
+    background: var(--panel);
+    padding: 0 3px;
+    border-radius: 3px;
+}
+
+.qa-text a {
+    color: var(--accent);
+    text-decoration: underline;
+}
+
+.qa-table {
+    border-collapse: collapse;
+    margin: 8px 0;
+}
+
+.qa-table th, .qa-table td {
+    border: 1px solid var(--border-strong);
+    padding: 3px 8px;
+    vertical-align: top;
+}
+
+.qa-table th {
+    background: var(--panel);
+}
+
+.qa-code {
+    margin: 8px 0;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+.qa-code-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 4px 2px 8px;
+    background: var(--panel);
+    font-size: 0.923rem;
+}
+
+.qa-code pre, .qa-picture pre {
+    margin: 0;
+    padding: 6px 8px;
+    overflow: auto;
+    font-family: var(--mono-family, monospace);
+}
+
+.qa-picture {
+    margin: 8px 0;
+}
+
+.qa-d2 .d2-picture {
+    display: block;
+    max-width: 100%;
+    border: 1px solid var(--border);
+}
+
+.qa-d2 .d2-status, .qa-d2 .d2-error {
+    font-style: italic;
+    color: var(--text-strong);
+    white-space: pre-wrap;
+}
+
+.qa-svg {
+    display: block;
+    max-width: 100%;
+    background: #ffffff; /* drawings assume a white page, also in dark mode */
+    border: 1px solid var(--border);
+}
+
+.qa-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 10px;
+    font-size: 0.923rem;
+}
+
+.qa-error {
+    color: var(--danger);
+    font-weight: bold;
+}
+
+.qa-ask {
+    display: flex;
+    gap: 8px;
+    padding: 8px 16px;
+    border-top: 1px solid var(--border);
+}
+
+.qa-input {
+    flex: 1;
+    resize: vertical;
+    font: inherit;
+    color: var(--text);
+    background: var(--input-bg);
+    border: 1px solid var(--btn-border);
+    border-radius: 4px;
+    padding: 6px;
+}
+
+.qa-ask button {
+    align-self: flex-end;
+    min-width: 5em;
+}
+
+/* The session id in the Edit dialog: information, selectable. */
+.session-id {
+    margin: -4px 0 10px;
+    user-select: text;
+}
+
+.session-id code {
+    font-family: var(--mono-family, monospace);
+    font-weight: bold;
+}
+
+/* Settings → Q&A: the notes under the fields use the whole width. */
+.settings-page[data-page="qa"] .hint, .settings-page .wide-hint {
+    grid-column: 1 / -1;
+}
+
+/* The Dockerfile window: the text and the build output in the mono font. */
+.dockerfile-text, .build-output {
+    width: 100%;
+    box-sizing: border-box;
+    font-family: var(--mono-family, monospace);
+    font-size: 0.923rem;
+}
+
+/* It can be resized (the corner) and moved (the heading); the text takes
+   what the other parts leave. */
+#dlg-dockerfile, #dlg-services {
+    overflow: auto;
+    min-width: 420px;
+    min-height: 360px;
+    max-width: calc(100vw - 8px);
+    max-height: calc(100vh - 8px);
+    box-sizing: border-box;
+    padding-bottom: 14px; /* room for the resize corner */
+}
+
+#dlg-dockerfile[open], #dlg-dockerfile form, #dlg-services[open], #dlg-services form {
+    display: flex;
+    flex-direction: column;
+}
+
+#dlg-dockerfile form, #dlg-services form {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.dockerfile-text {
+    flex: 1 1 auto;
+    min-height: 8em;
+    resize: none;
+}
+
+#dlg-dockerfile .build-output, #dlg-services .build-output {
+    flex: 0 0 auto;
+}
+
+dialog h2.drag-handle {
+    cursor: move;
+    user-select: none;
+}
+
+.build-output {
+    max-height: 14em;
+    overflow: auto;
+    margin: 8px 0;
+    padding: 6px 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--panel);
+    white-space: pre-wrap;
+}
+
+.toolchains {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 6px 0;
+}
+
+.build-status {
+    margin: 4px 0;
+}
+
+.settings-page[data-page="containers"] .hint {
+    grid-column: 1 / -1;
+}
+
+/* The export dialog: one line per part, its note below in smaller text. */
+.export-parts label.check {
+    display: block;
+    margin: 6px 0;
+}
+
+.export-parts .part-note {
+    display: block;
+    margin-left: 24px;
+    font-size: 0.923rem;
+}
+
+/* Inactive sessions (kept for later, nothing connects): a ⏸ mark and
+   italics in the list; text stays in the normal (black) colour. */
+.session .inactive-mark {
+    flex: none;
+    font-size: 0.923rem;
+}
+
+/* claude stopped for being idle (SPEC F17). */
+.session .idle-mark {
+    flex: none;
+    font-size: 0.923rem;
+}
+
+.session.inactive .name, .session.inactive .sub {
+    font-style: italic;
+}
+
+/* The Local and Remote tabs of an inactive session: a notice and the
+   Activate button where the terminal would be. */
+.inactive-note {
+    max-width: 44em;
+    margin: 24px;
+    padding: 14px 16px;
+    border: 1px solid var(--border-strong);
+    background: var(--panel);
+}
+
+.inactive-note p {
+    margin: 0 0 12px;
+}
+
+/* Requirements checked on a host (Requirements…, Switch host…): one line
+   each, ✓ or ✗ before it; the text stays black. */
+.req-list {
+    margin: 4px 0 8px;
+    padding-left: 1.2em;
+    list-style: none;
+}
+
+.req-bad .req-mark {
+    color: var(--danger);
+    font-weight: 600;
+}
+
+.req-ok .req-mark {
+    font-weight: 600;
+}
+
+.error-text {
+    color: var(--danger);
+}
+
+/* The tag filter above Active and Inactive (SPEC F5a): black text; the
+   selected tags are bold with a ✓ and a heavier border, not a colour. */
+.tag-chips, .tag-modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 2px 8px 4px 14px;
+}
+
+.tag-group {
+    padding: 4px 8px 0 14px;
+    font-size: 0.846rem;
+    font-weight: 600;
+}
+
+.tag-chip.auto {
+    font-style: italic;
+}
+
+.tag-chip, .tag-mode {
+    padding: 1px 7px;
+    border: 1px solid var(--btn-border);
+    border-radius: 10px;
+    background: var(--btn-bg);
+    color: var(--text-strong);
+    font: inherit;
+    font-size: 0.923rem;
+    cursor: pointer;
+}
+
+.tag-chip.on {
+    border: 2px solid var(--text-strong);
+    padding: 0 6px;
+    font-weight: 600;
+}
+
+.tag-mode:disabled {
+    cursor: default;
+    font-style: italic;
+}
+
+/* The host dialog's Check share and VM share setup… (SPEC F2c): findings
+   use the requirements list (mark + word, black text); the guide's blocks
+   are copyable preformatted text. */
+.share-tools {
+    gap: 8px;
+    margin: 4px 0;
+}
+
+.share-result p {
+    margin: 4px 0;
+}
+
+.vmshare-sections h3 {
+    font-size: 0.923rem;
+    margin: 12px 0 4px;
+}
+
+.vmshare-sections pre {
+    margin: 0;
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg);
+    color: var(--text);
+    font: 0.923rem var(--mono-family, "DejaVu Sans Mono", "Cascadia Mono", Menlo, monospace);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    user-select: text;
+}
+
+.vmshare-sections .copy {
+    margin-top: 4px;
+}
+
+/* --- Settings → Sidebar: color fields --- */
+.color-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    gap: 6px 16px;
+    margin-bottom: 10px;
+}
+
+dialog label.color-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 0;
+    color: var(--text);
+}
+
+.color-row .name {
+    flex: 1;
+    min-width: 0;
+}
+
+dialog .color-row input:not([type]) {
+    flex: none;
+    width: 7.5em;
+    margin-top: 0;
+    padding: 4px 6px;
+}
+
+.color-row input[type=color] {
+    width: 28px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid var(--border-strong);
+}
+
+.color-row .swatch {
+    padding: 1px 6px;
+    border: 1px solid var(--border-strong);
+    font-weight: 600;
+}
+
+.color-row input:invalid {
+    outline: 2px solid var(--danger);
+}
+
+.color-warn:empty {
+    display: none;
+}
+
+/* The repository check: its list of hooks and settings is not a box of its
+   own (no second scroll bar); the window scrolls when they do not fit, and
+   shows more when dragged larger. */
+#dlg-repo {
+    max-height: calc(100vh - 8px);
+}
+
+/* --- Notes: find and replace (CodeMirror's search panel, SPEC N1e), in
+   the app's look: its text size, inputs and buttons; black (theme) text. --- */
+.notes-editor .cm-panels {
+    background: var(--panel);
+    color: var(--text);
+    border-color: var(--border);
+}
+
+.notes-editor .cm-panel.cm-search {
+    font-size: var(--ui-size, 13px);
+    padding: 6px 28px 6px 8px;
+}
+
+.notes-editor .cm-panel.cm-search .cm-textfield {
+    font: inherit;
+    padding: 3px 6px;
+    color: var(--text);
+    background: var(--input-bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+}
+
+.notes-editor .cm-panel.cm-search .cm-textfield:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+.notes-editor .cm-panel.cm-search .cm-button {
+    font: inherit;
+    padding: 2px 8px;
+    color: var(--text-strong);
+    background: var(--btn-bg);
+    background-image: none;
+    border: 1px solid var(--btn-border);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.notes-editor .cm-panel.cm-search .cm-button:hover {
+    background: var(--btn-hover);
+}
+
+.notes-editor .cm-panel.cm-search label {
+    font-size: inherit;
+    color: var(--text);
+}
+
+.notes-editor .cm-panel.cm-search button[name=close] {
+    font-size: 1.3em;
+    color: var(--text);
+    top: 4px;
+    right: 6px;
+}
+
+/* Matches: black on yellow, the current one black on orange with a frame,
+   in both themes (the syntax colours inside would be hard to read). */
+.notes-editor .cm-searchMatch, .notes-editor .cm-searchMatch * {
+    background: #ffe066;
+    color: #000 !important;
+}
+
+.notes-editor .cm-searchMatch-selected, .notes-editor .cm-searchMatch-selected * {
+    background: #ffb366;
+}
+
+.notes-editor .cm-searchMatch-selected {
+    outline: 2px solid #000;
+}
+
+/* --- Cost history (SPEC F18a): small bars per week in the Cost table, the
+   charts by day, week and month in their own window. Bars in the accent
+   colour (3:1 or more on the background), text black (theme). --- */
+.cost-chart .bar {
+    fill: var(--accent);
+}
+
+.cost-chart .hit {
+    fill: transparent;
+}
+
+.cost-chart .hit:hover + .bar, .cost-chart .bar:hover {
+    fill: var(--text-strong);
+}
+
+.cost-chart .base {
+    stroke: var(--text);
+    stroke-width: 1;
+}
+
+.cost-chart .label {
+    fill: var(--text);
+    font-size: 11px;
+}
+
+.cost-spark {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 4px;
+    line-height: 1.2;
+    font: inherit;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    color: var(--text);
+    white-space: nowrap;
+}
+
+.cost-spark:hover, .cost-spark:focus-visible {
+    border-color: var(--btn-border);
+    background: var(--btn-hover);
+}
+
+/* The trend in words (not only a colour); rising bold. */
+.cost-spark .trend.rising {
+    font-weight: 700;
+}
+
+#dlg-costhistory .charts {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.cost-history-chart {
+    margin: 0;
+}
+
+.cost-history-chart figcaption {
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+.cost-history-chart svg {
+    width: 100%;
+    height: auto;
+}
+
+/* Windows that move and resize (ui.js movable): every side and corner
+   resizes (the cursor shows it); a grip drawn in the bottom right corner
+   hints at it (it stays there when the content scrolls). */
+#dlg-settings, #dlg-host, #dlg-vmshare, #dlg-repo, #dlg-costhistory, #dlg-dockerfile, #dlg-services {
+    background-image: linear-gradient(135deg, transparent 0 55%, var(--border-strong) 55% 60%, transparent 60% 70%,
+        var(--border-strong) 70% 75%, transparent 75% 85%, var(--border-strong) 85% 90%, transparent 90%);
+    background-size: 12px 12px;
+    background-position: right 2px bottom 2px;
+    background-repeat: no-repeat;
+}
+
+/* The resize cursor of a window's edge (ui.js resizable sets data-resize),
+   also just outside it, over the backdrop. */
+dialog[data-resize=n], dialog[data-resize=n]::backdrop, dialog[data-resize=s], dialog[data-resize=s]::backdrop {
+    cursor: ns-resize;
+}
+
+dialog[data-resize=e], dialog[data-resize=e]::backdrop, dialog[data-resize=w], dialog[data-resize=w]::backdrop {
+    cursor: ew-resize;
+}
+
+dialog[data-resize=nw], dialog[data-resize=nw]::backdrop, dialog[data-resize=se], dialog[data-resize=se]::backdrop {
+    cursor: nwse-resize;
+}
+
+dialog[data-resize=ne], dialog[data-resize=ne]::backdrop, dialog[data-resize=sw], dialog[data-resize=sw]::backdrop {
+    cursor: nesw-resize;
+}

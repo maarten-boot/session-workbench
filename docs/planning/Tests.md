@@ -140,3 +140,8 @@ README.md "Development" lists the make targets.
 | tutorial-shots.sh         | T3, docs   | the screenshots of docs/TUTORIAL.md (made-up host and sessions on localhost, profile "tutorial", nothing left behind); the empty window's *Add host…* button is blue (white text on light grey before v1.1.19) |
 
 When a feature is added, add or extend a test here and name the SPEC item it covers.
+- v1.2.6 (main.js and style.css split, no change in behaviour): npm (112) and Go tests, make build, the full GUI suite:
+  592 checks ok; gui-smoke-appnotes failed once (`menu=[` typed into the shell lost `=[`), passed when run again.
+  The built CSS is byte for byte the build of 483ef8d.
+- `make -k smoke-all` stops a target's recipe at its first failing script: after a failure, run the rest of that target by hand
+  (with `</dev/null` in a `while read` loop: xvfb-run reads stdin).

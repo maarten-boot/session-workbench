@@ -101,7 +101,7 @@
             </label>
         </div>
         <label>Start in new remote session
-            <select name="mode"></select><!-- the start commands (Settings → Commands), filled by main.js -->
+            <select name="mode"></select><!-- the start commands (Settings → Commands), filled by dialogs.js -->
         </label>
         <label>Keep it in tmux on the agent host
             <select name="tmux">
@@ -384,7 +384,7 @@
                 </label>
             </div>
             <div class="tab-order">
-                <div class="caption">Tabs (order and which are shown)</div><!-- the key hint is filled in by main.js -->
+                <div class="caption">Tabs (order and which are shown)</div><!-- the key hint is filled in by settings.js -->
                 <div class="tab-list"></div>
             </div>
         </section>
@@ -495,7 +495,7 @@
         <section class="settings-page" role="tabpanel" data-page="qa">
             <div class="grid">
                 <label>Who answers in a session's Q&amp;A tab (until it picks another)
-                    <select name="qa_engine"></select><!-- filled by main.js: automatic, the API, Claude Code, own commands -->
+                    <select name="qa_engine"></select><!-- filled by settings.js: automatic, the API, Claude Code, own commands -->
                 </label>
                 <label>Claude API model
                     <input name="qa_model" list="qa-api-models" autocomplete="off" spellcheck="false" placeholder="claude-opus-5-5">

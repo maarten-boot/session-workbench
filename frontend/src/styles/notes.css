@@ -1,0 +1,361 @@
+/* The Notes tab and page tree, Settings → tab order, the Web tab. */
+
+/* --- notes --- */
+
+.notes {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.notes-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.923rem;
+    color: var(--muted);
+}
+
+.notes-title {
+    color: var(--text-strong);
+    font-weight: 600;
+}
+
+.notes-path {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    direction: rtl;
+    text-align: left;
+}
+
+.notes-status {
+    white-space: nowrap;
+}
+
+.notes-status.bad {
+    color: var(--danger);
+}
+
+.notes-page-title {
+    color: var(--text-strong);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 40%;
+}
+
+.notes-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+}
+
+/* The page tree, like the Zim desktop wiki's index. */
+.notes-side {
+    width: 13rem;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--border);
+    background: var(--panel);
+}
+
+.notes-side-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 4px 2px 10px;
+    font-size: 0.923rem;
+    font-weight: 600;
+    color: var(--text-strong);
+}
+
+.notes-tree {
+    flex: 1;
+    overflow: auto;
+    outline: none;
+    padding-bottom: 8px;
+}
+
+.notes-row {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 1.7em;
+    padding-right: 8px;
+    white-space: nowrap;
+    cursor: default;
+    user-select: none;
+    color: var(--text);
+}
+
+.notes-row .caret {
+    width: 1em;
+    flex: none;
+    text-align: center;
+}
+
+.notes-row .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* A page without text of its own (only subpages, or new Home). */
+.notes-row.empty .name {
+    font-style: italic;
+}
+
+.notes-row:hover {
+    background: var(--panel-2);
+}
+
+.notes-row.selected {
+    background: var(--selected);
+    font-weight: 600;
+}
+
+.notes-tree:focus .notes-row.selected {
+    background: var(--focus-selected);
+}
+
+.notes-page {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.notes-toolbar {
+    display: flex;
+    gap: 4px;
+    padding: 4px 8px;
+    border-bottom: 1px solid var(--border);
+}
+
+.notes-tool {
+    min-width: 2em;
+    padding: 1px 6px;
+    border: 1px solid var(--btn-border);
+    border-radius: 4px;
+    background: var(--btn-bg);
+    color: var(--text-strong);
+    font: inherit;
+    cursor: pointer;
+}
+
+.notes-tool:hover {
+    background: var(--btn-hover);
+}
+
+.notes-tool-bold { font-weight: bold; }
+.notes-tool-italic { font-style: italic; }
+.notes-tool-underline { text-decoration: underline; }
+.notes-tool-strike { text-decoration: line-through; }
+.notes-tool-gap { width: 8px; }
+
+.notes-editor {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* --- settings: tab order --- */
+
+.tab-order {
+    margin: 4px 0 12px;
+}
+
+.tab-order .caption {
+    color: var(--muted);
+    font-size: 0.923rem;
+    margin-bottom: 4px;
+}
+
+.tab-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+}
+
+.tab-row {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px 4px 2px 8px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+.tab-row label.check {
+    margin: 0 4px 0 0;
+}
+
+.tab-row button.icon {
+    width: 22px;
+    height: 22px;
+    font-size: 1rem;
+}
+
+.tab-row button.icon:disabled {
+    color: var(--text);
+    font-style: italic;
+    border: 1px dashed var(--btn-border);
+    cursor: default;
+}
+
+/* --- web tab --- */
+
+.web {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.web-scroll {
+    flex: 1;
+    overflow: auto;
+    padding: 12px 16px;
+}
+
+.web h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 18px 0 8px;
+    font-size: 1rem;
+    color: var(--text-strong);
+}
+
+.web-repo {
+    margin-bottom: 10px;
+    color: var(--text);
+}
+
+.web .muted, .web-runs-status {
+    color: var(--muted);
+    font-size: 0.923rem;
+    font-weight: normal;
+}
+
+.web .bad {
+    color: var(--danger);
+    font-size: 0.923rem;
+}
+
+.web-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.web-link, .web-add button {
+    padding: 4px 10px;
+    border-radius: 4px;
+    border: 1px solid var(--btn-border);
+    background: var(--btn-bg);
+    color: var(--text-strong);
+    cursor: pointer;
+}
+
+.web-link:hover, .web-add button:hover {
+    background: var(--btn-hover);
+}
+
+.web-custom {
+    display: inline-flex;
+    align-items: center;
+}
+
+.web-custom .icon {
+    width: 22px;
+    height: 22px;
+    font-size: 1.077rem;
+}
+
+.web-add {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-top: 10px;
+    flex-wrap: wrap;
+}
+
+.web-add input {
+    padding: 4px 8px;
+    background: var(--input-bg);
+    color: var(--text-strong);
+    border: 1px solid var(--btn-border);
+    border-radius: 4px;
+    font: 1rem var(--ui-family, system-ui, sans-serif);
+}
+
+.web-add input:first-child {
+    width: 140px;
+}
+
+.web-add input:nth-child(2) {
+    width: 320px;
+}
+
+.web-runs {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+.web-run {
+    display: grid;
+    grid-template-columns: 130px 110px 1fr 140px 90px;
+    gap: 10px;
+    align-items: center;
+    padding: 5px 10px;
+    border-top: 1px solid var(--border);
+    cursor: pointer;
+    font-size: 0.923rem;
+}
+
+.web-run:first-child {
+    border-top: none;
+}
+
+.web-run:hover {
+    background: var(--panel-2);
+}
+
+.web-run > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.web-run .title {
+    color: var(--text-strong);
+}
+
+.web-run .branch, .web-run .when, .web-run .wf {
+    color: var(--muted);
+}
+
+.web-run .state {
+    font-weight: 600;
+}
+
+.web-run.success .state {
+    color: var(--ok);
+}
+
+.web-run.failure .state, .web-run.timed_out .state, .web-run.startup_failure .state {
+    color: var(--danger);
+}
+
+.web-run.running .state {
+    color: var(--warn);
+}

@@ -1,0 +1,414 @@
+/* Folders, git markers, the repository check, working copies (sync), About, quitting. */
+
+/* --- folders --- */
+
+/* --depth is set on each folder: 0 at the top, 1 for a subfolder, ... */
+.folder {
+    --indent: calc(var(--depth, 0) * 14px);
+    margin-bottom: 4px;
+}
+
+.folder-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 6px 6px calc(8px + var(--indent));
+    color: var(--text-strong);
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    border-top: 1px solid var(--border);
+}
+
+.folder-head .caret {
+    width: 10px;
+    color: var(--muted);
+    transition: transform 0.1s;
+}
+
+.folder.collapsed > .folder-head .caret {
+    transform: rotate(-90deg);
+}
+
+.folder.collapsed > .folder-body {
+    display: none;
+}
+
+.folder-head .label {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.folder-head .count {
+    color: var(--faint);
+    font-weight: normal;
+    font-size: 0.846rem;
+}
+
+.folder-head .more {
+    visibility: hidden;
+    font-size: 1.077rem;
+    width: 22px;
+    height: 20px;
+}
+
+.folder-head:hover .more {
+    visibility: visible;
+}
+
+.folder-head.drop-into {
+    background: var(--focus-selected);
+}
+
+.folder-body .host-head {
+    padding-left: calc(18px + var(--indent));
+}
+
+.folder-body .session {
+    padding-left: calc(28px + var(--indent));
+}
+
+.folder-body .session.active {
+    padding-left: calc(26px + var(--indent)); /* 28 + 2px border = 26 + 4px border: text does not shift */
+}
+
+.folder-empty {
+    padding: 4px 8px 6px calc(28px + var(--indent));
+    color: var(--faint);
+    font-size: 0.923rem;
+    font-style: italic;
+}
+
+/* --- git markers (letters carry the meaning; color only helps) --- */
+
+.files-branch {
+    flex: none;
+    color: var(--text);
+    white-space: nowrap;
+}
+
+.tree .git-mark {
+    flex: none;
+    width: 1.2em;
+    margin-left: 8px;
+    text-align: center;
+    font-weight: 600;
+}
+
+.tree .row.git-M .name, .tree .row.git-M .git-mark,
+.tree .row.git-dir-M .git-mark { color: var(--git-modified); }
+.tree .row.git-A .name, .tree .row.git-A .git-mark,
+.tree .row.git-U .name, .tree .row.git-U .git-mark,
+.tree .row.git-dir-U .git-mark { color: var(--git-added); }
+.tree .row.git-R .name, .tree .row.git-R .git-mark { color: var(--git-renamed); }
+.tree .row.git-D .name, .tree .row.git-D .git-mark,
+.tree .row.git-C .name, .tree .row.git-C .git-mark,
+.tree .row.git-dir-C .git-mark { color: var(--git-deleted); }
+.tree .row.git-C .name { font-weight: 600; }
+.tree .row.git-I .name { font-style: italic; }
+
+.files-branch.warn {
+    color: var(--warn);
+}
+
+/* --- repository check --- */
+
+.session .todo-warn {
+    flex: none;
+    color: var(--danger);
+    font-size: 0.923rem;
+}
+
+.session .repo-warn {
+    flex: none;
+    color: var(--warn);
+    font-size: 1rem;
+}
+
+.repo-banner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px 6px 12px;
+    background: var(--danger-bg);
+    color: var(--danger-text);
+    border-bottom: 1px solid var(--border);
+    font-size: 0.923rem;
+}
+
+.repo-banner .msg {
+    flex: 1;
+}
+
+.repo-banner button {
+    padding: 3px 10px;
+    border-radius: 4px;
+    border: 1px solid var(--btn-border);
+    background: var(--btn-bg);
+    color: var(--text-strong);
+    cursor: pointer;
+}
+
+dialog .text {
+    white-space: pre-line;
+}
+
+/* The repository check's list: shown whole, the window scrolls (#dlg-repo). */
+dialog .findings {
+    margin-bottom: 8px;
+}
+
+.finding {
+    padding: 8px 0;
+    border-top: 1px solid var(--border);
+    font-size: 0.923rem;
+}
+
+.finding .what b {
+    color: var(--text-strong);
+}
+
+.finding code {
+    display: block;
+    margin-top: 4px;
+    padding: 3px 6px;
+    background: var(--panel-2);
+    border-radius: 3px;
+    font: 0.923rem var(--mono-family, "DejaVu Sans Mono", "Cascadia Mono", Menlo, monospace);
+    white-space: pre-wrap;
+    word-break: break-all;
+    user-select: text;
+}
+
+.finding code.fix {
+    color: var(--muted);
+}
+
+/* --- working copy (sync) --- */
+
+#sync-actions {
+    display: flex;
+    flex: none;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+#sync-actions button {
+    padding: 3px 9px;
+    border-radius: 4px;
+    border: 1px solid var(--btn-border);
+    background: var(--btn-bg);
+    color: var(--text-strong);
+    font-size: 0.923rem;
+    cursor: pointer;
+}
+
+#sync-actions button:hover {
+    background: var(--btn-hover);
+}
+
+dialog .body p {
+    margin: 0 0 10px;
+    line-height: 1.4;
+}
+
+dialog .bad {
+    color: var(--danger);
+}
+
+dialog pre.changes {
+    max-height: 260px;
+    overflow: auto;
+    margin: 0 0 10px;
+    padding: 6px 8px;
+    background: var(--panel-2);
+    border-radius: 4px;
+    font: 0.923rem var(--mono-family, "DejaVu Sans Mono", "Cascadia Mono", Menlo, monospace);
+    user-select: text;
+}
+
+.toast {
+    position: fixed;
+    z-index: 100;
+    right: 16px;
+    bottom: 16px;
+    max-width: 420px;
+    padding: 10px 14px;
+    background: var(--menu-bg);
+    color: var(--text-strong);
+    border: 1px solid var(--border-strong);
+    border-left: 3px solid var(--ok);
+    border-radius: 6px;
+    box-shadow: 0 4px 16px var(--shadow);
+}
+
+.toast.bad {
+    border-left-color: var(--danger);
+}
+
+.toast.with-button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Settings → About (What's new in the footer): the version and what changed
+   per release. The button is underlined, not only coloured. */
+dialog .buttons .whats-new {
+    margin-right: 8px;
+    text-decoration: underline;
+    font-size: inherit;
+}
+
+/* The logo with the name and version beside it in black text (the
+   logo's green name is a picture, below 4.5:1). */
+.about-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 8px;
+}
+
+.about-logo {
+    height: 100px;
+    width: auto;
+    flex: none;
+    border-radius: 6px;
+}
+
+.about-head .about-version {
+    margin: 0;
+    color: var(--text-strong);
+    font-weight: 600;
+}
+
+.about-page .changes {
+    max-height: 26rem;
+    overflow-y: auto;
+    color: var(--text-strong);
+}
+
+.about-page .changes h3 {
+    font-size: 1rem;
+    margin: 12px 0 4px;
+}
+
+.about-page .changes ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.about-page .changes li {
+    margin: 2px 0;
+}
+
+.share-state {
+    font-size: 0.923rem;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.share-state.mounted {
+    color: var(--ok);
+}
+
+.share-state.retrying, .share-state.starting {
+    color: var(--warn);
+}
+
+.share-state.failed {
+    color: var(--danger);
+}
+
+/* When the agent copy was last saved (autosave), in the working-copy bar. */
+.save-state {
+    font-size: 0.923rem;
+    color: var(--text-strong);
+    white-space: nowrap;
+}
+
+.save-state.failed {
+    color: var(--danger);
+}
+
+#dlg-settings .wide-check {
+    grid-column: 1 / -1;
+}
+
+/* Quitting while agent copies are saved: over everything, with progress. */
+#quit-saving {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--shadow);
+}
+
+#quit-saving[hidden] {
+    display: none;
+}
+
+#quit-saving .quit-box {
+    width: min(560px, 90vw);
+    padding: 20px 24px;
+    background: var(--menu-bg);
+    color: var(--text-strong);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    box-shadow: 0 8px 32px var(--shadow);
+}
+
+#quit-saving h2 {
+    margin: 0 0 12px;
+    font-size: 1.15rem;
+}
+
+#quit-saving progress {
+    width: 100%;
+    height: 14px;
+    accent-color: var(--accent);
+}
+
+#quit-saving .quit-failed {
+    color: var(--danger);
+    white-space: pre-wrap;
+}
+
+#quit-saving .buttons {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 12px;
+}
+
+#dlg-settings .record-default {
+    grid-column: 1 / -1;
+    margin-top: 0;
+}
+
+.agent-branches {
+    margin: 4px 0 8px;
+    max-height: 14em;
+    overflow-y: auto;
+}
+
+.branch-changes {
+    margin: 2px 0 8px 1.6em;
+    max-height: 10em;
+    overflow-y: auto;
+}
+
+.agent-branch .name {
+    font-family: var(--mono-family, monospace);
+    font-weight: 600;
+}
+
+/* The Remote tab is being recorded. */
+.rec-state {
+    font-size: 0.923rem;
+    color: var(--danger);
+    white-space: nowrap;
+}

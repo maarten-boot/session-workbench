@@ -54,3 +54,21 @@
 - 4: PLAN.md cut from 720 to 143 lines: the milestones M0–M6, the work up to v0.9.7 and the releases v1.0.0 to v1.1.32 moved
   to docs/planning/PLAN-history.md (587 lines, unchanged text); PLAN keeps the v1.2 releases, Next, Testing and Development setup.
 - 2 and 3 (main.js and style.css split by feature) planned for v1.2.6.
+
+## v1.2.6: main.js and style.css split by feature
+
+- The user, after /clear: "continue".
+- Session start: CI of 483ef8d (run 48548215125) passed.
+- Artifact check: the 3 artifacts from 2026-11-18 have expired; none older than 14 days are left.
+  15 releases (v1.1.24 … v1.2.5); the question about deleting releases older than v1.2.4 is still open.
+- main.js split into 10 modules by a script in the scratchpad (statements assigned by line range, imports worked out from the names used, exports from the imports):
+  main.js (app, keys, theme, font), sessionui.js, switcher.js, drag.js, menus.js, dialogs.js, settings.js, sync.js, sessions.js, containerwin.js.
+- First pass missed names used after a spread (`...folderChoices(`): eslint's no-undef found 5; the name match now allows `...`.
+  Imports found only in strings or template text (when, where, counts) were removed after eslint's no-unused-vars.
+- Line comparison: the modules hold the same lines as main.js, apart from imports, exports and a comment at the top of each.
+- style.css cut into 12 consecutive files in styles/ (cascade order kept); the built CSS is identical to the build of 483ef8d.
+- CLAUDE.md file map, README and SPEC file lists, index.html comments ("filled by main.js") updated.
+- The user: "yes delete releases older than v1.2.4"; the user deleted the 13 releases v1.1.24 … v1.2.3 (their tags kept).
+- GUI suite: 592 checks ok. gui-smoke-appnotes failed once (the right-click paste: `menu=[` typed lost `=[`), passed alone.
+  `make -k` had skipped the 22 smoke-ui scripts after it (a recipe stops at its first failure): run by hand, all passed.
+- The user: "commit when the GUI tests pass".

@@ -1,0 +1,229 @@
+/* The main area: the tab bar, the cost line, Settings → Cost table, the active limit. */
+
+/* --- main area --- */
+
+#main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+#bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 10px;
+    height: 2.6rem;
+    flex: none;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+}
+
+#session-name {
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--text-strong);
+}
+
+#tabs {
+    display: flex;
+    gap: 2px;
+    align-self: stretch;
+}
+
+/* Tabs fill the bar's height so the current one can be marked like the
+   current session in the sidebar: tinted background, thick accent bar, bold. */
+#tabs button {
+    display: flex;
+    align-items: center;
+    background: none;
+    border: none;
+    border-top: 3px solid transparent;
+    border-bottom: 3px solid transparent;
+    color: var(--muted);
+    padding: 0 12px;
+    cursor: pointer;
+}
+
+#tabs button:hover {
+    background: var(--panel-2);
+    color: var(--text-strong);
+}
+
+#tabs button.active {
+    background: var(--focus-selected);
+    color: var(--text-strong);
+    border-bottom-color: var(--accent);
+}
+
+#tabs button.active .label {
+    font-weight: 700;
+}
+
+/* The label reserves the width of its bold form, so tabs do not move when
+   another one becomes current. */
+#tabs .label {
+    display: inline-grid;
+}
+
+#tabs .label::after {
+    content: attr(data-label);
+    font-weight: 700;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+}
+
+#session-path {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 0.923rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* What claude cost (SPEC F18): text-coloured, a button to reset the total. */
+#cost {
+    flex: none;
+    margin-left: auto; /* at the end of the bar; after an error text that takes the room */
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 8px;
+    color: var(--text-strong);
+    font-size: 0.923rem;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+#cost:hover {
+    background: var(--panel-2);
+}
+
+/* A limit reached (Settings → Cost): that part in the warning colour. */
+#cost.warn {
+    border-color: var(--danger);
+}
+
+#cost .warn {
+    color: var(--danger);
+    font-weight: 600;
+}
+
+/* Settings → Cost: each session's cost, black text, amounts right-aligned. */
+.cost-table {
+    border-collapse: collapse;
+    margin: 8px 0;
+    min-width: 32em;
+}
+
+.cost-table th, .cost-table td {
+    border: 1px solid var(--border);
+    padding: 3px 8px;
+    text-align: left;
+    color: var(--text-strong);
+}
+
+.cost-table .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* The headings are buttons that sort: they look like headings (bold,
+   black), with a focus ring for the keyboard. */
+.cost-table th:has(.cost-sort) {
+    padding: 0;
+}
+
+/* The Last 12 weeks button fills its cell, so the rows stay as low as text. */
+.cost-table td:has(.cost-spark) {
+    padding: 0 4px;
+}
+
+.cost-table .cost-sort {
+    width: 100%;
+    padding: 3px 8px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--text-strong);
+    font: inherit;
+    font-weight: 600;
+    text-align: inherit;
+    cursor: pointer;
+}
+
+.cost-table .cost-sort:hover {
+    text-decoration: underline;
+}
+
+.cost-table .cost-sort:focus-visible {
+    outline: 2px solid var(--focus, currentColor);
+    outline-offset: -2px;
+}
+
+.cost-table .day {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.cost-table tfoot .sum td {
+    font-weight: 600;
+    border-top: 2px solid var(--border-strong);
+}
+
+#session-path:not([hidden]) + #cost {
+    margin-left: 0;
+}
+
+/* More sessions active than the limit (SPEC F19): ⚠ and the numbers in
+   black, the warning colour only on the border; at the start of the bar, so
+   a narrow window does not push it out of view. */
+#active-limit {
+    flex: none;
+    background: none;
+    border: 1px solid var(--danger);
+    border-radius: 4px;
+    padding: 1px 8px;
+    color: var(--text-strong);
+    font-size: 0.923rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+#active-limit:hover {
+    background: var(--panel-2);
+}
+
+
+#session-path.error {
+    color: var(--danger);
+}
+
+#panes {
+    position: relative;
+    flex: 1;
+}
+
+.pane {
+    position: absolute;
+    inset: 0;
+    padding: 4px 0 0 6px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+#empty {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: var(--muted);
+}

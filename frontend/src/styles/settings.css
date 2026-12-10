@@ -1,0 +1,263 @@
+/* The Settings window: page tabs, command lists; the find bar. */
+
+/* --- settings --- */
+
+dialog.wide {
+    width: 640px;
+}
+
+dialog .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 16px;
+}
+
+/* Settings pages behind tabs on the left. The dialog keeps its top edge where it
+   is when a page of another height is shown (dialogs are centred). */
+#dlg-settings {
+    margin-top: 5vh;
+    max-height: 90vh;
+}
+
+/* Settings, the host dialog, VM share setup… and the repository check move
+   by their heading and resize at the corner (main.js moveWindow); what does
+   not fit scrolls. */
+#dlg-settings, #dlg-host, #dlg-vmshare, #dlg-repo, #dlg-costhistory {
+    overflow: auto;
+    min-width: 360px;
+    min-height: 240px;
+    max-width: calc(100vw - 8px);
+}
+
+/* Settings pages behind tabs on the left, like a notebook: a column of
+   page names, the open one joined to its page (bold, its own border, no
+   line between them); the pages to the right. More pages fit below. */
+#dlg-settings {
+    width: 840px;
+}
+
+.settings-body {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: start;
+}
+
+.settings-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    align-self: stretch;
+    margin-right: 16px;
+    padding-top: 2px;
+    border-right: 1px solid var(--border-strong);
+}
+
+.settings-tabs button {
+    padding: 6px 12px 6px 10px;
+    border: 1px solid transparent;
+    border-right: none;
+    border-radius: 4px 0 0 4px;
+    background: none;
+    color: var(--text-strong);
+    font: inherit;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.settings-tabs button:hover {
+    background: var(--panel-2);
+}
+
+/* The bold name's width kept free (an invisible bold copy), so opening a
+   page does not widen the column and move the pages. */
+.settings-tabs button::after {
+    content: attr(data-label);
+    display: block;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    font-weight: 600;
+}
+
+.settings-tabs button.active {
+    border-color: var(--border-strong);
+    background: var(--bg);
+    font-weight: 600;
+    margin-right: -1px;
+}
+
+.settings-page {
+    min-height: 20rem;
+}
+
+.settings-page .caption, .session-commands .caption {
+    font-weight: 600;
+    margin: 10px 0 4px;
+}
+
+/* A list of commands: name, command, run, ↑ ↓ ✕. */
+.command-row {
+    display: grid;
+    grid-template-columns: 9rem 1fr auto auto auto auto;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.command-list[data-list=start_commands] .command-row {
+    grid-template-columns: 9rem 1fr auto auto auto;
+}
+
+/* With a group in front: group, name, command, run, ↑ ↓ ✕. */
+.command-list.grouped .command-row {
+    grid-template-columns: 6.5rem 8rem 1fr auto auto auto auto;
+}
+
+dialog .command-row input:not([type]) {
+    margin-top: 0;
+    min-width: 0;
+}
+
+dialog .command-row .cmd-command {
+    font-family: var(--mono-family, monospace);
+}
+
+.command-row .cmd-run-label {
+    margin: 0;
+    white-space: nowrap;
+}
+
+.command-add {
+    display: flex;
+    gap: 8px;
+    margin: 2px 0 8px;
+}
+
+.prompt-examples {
+    margin-top: 12px;
+}
+
+.command-add button {
+    padding: 3px 10px;
+    border: 1px solid var(--btn-border);
+    border-radius: 4px;
+    background: var(--btn-bg);
+    color: var(--text-strong);
+    font: inherit;
+    cursor: pointer;
+}
+
+.session-commands {
+    margin: 6px 0;
+}
+
+dialog input[type=number] {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 4px;
+    padding: 6px 8px;
+    background: var(--input-bg);
+    color: var(--text-strong);
+    border: 1px solid var(--btn-border);
+    border-radius: 4px;
+    font: 1rem var(--ui-family, system-ui, sans-serif);
+}
+
+dialog .checks {
+    grid-column: 1 / -1;
+}
+
+dialog .checks label.check {
+    margin-bottom: 8px;
+}
+
+.shortcuts {
+    margin: 4px 0 12px;
+    font-size: 0.923rem;
+}
+
+.shortcuts summary {
+    cursor: pointer;
+    color: var(--muted);
+    margin-bottom: 6px;
+}
+
+.shortcuts table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+.shortcuts td {
+    padding: 3px 8px 3px 0;
+}
+
+.shortcuts td.action {
+    color: var(--faint);
+    font-family: monospace;
+}
+
+.shortcuts kbd {
+    font: 0.923rem var(--ui-family, system-ui, sans-serif);
+    padding: 1px 6px;
+    border: 1px solid var(--btn-border);
+    border-radius: 3px;
+    background: var(--btn-bg);
+}
+
+dialog .buttons .about {
+    margin-right: auto;
+    align-self: center;
+    color: var(--faint);
+    font-size: 0.923rem;
+}
+
+/* --- find bar --- */
+
+.find-bar {
+    position: absolute;
+    z-index: 6;
+    top: 6px;
+    right: 18px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    background: var(--menu-bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    box-shadow: 0 4px 16px var(--shadow);
+    font: 1rem var(--ui-family, system-ui, sans-serif);
+}
+
+.find-bar input {
+    width: 220px;
+    padding: 4px 6px;
+    background: var(--input-bg);
+    color: var(--text-strong);
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    font: 1rem var(--ui-family, system-ui, sans-serif);
+    outline: none;
+}
+
+.find-bar button {
+    width: 2rem;
+    height: 2rem;
+    background: none;
+    border: none;
+    border-radius: 4px;
+    color: var(--text);
+    cursor: pointer;
+}
+
+.find-bar button:hover {
+    background: var(--panel-2);
+}
+
+.find-status {
+    color: var(--danger);
+    font-size: 0.923rem;
+    min-width: 0;
+}

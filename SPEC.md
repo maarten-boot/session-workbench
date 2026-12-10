@@ -1,6 +1,6 @@
 # Session Workbench — Specification
 
-Status: v1.49 (2026-12-10, app v1.2.5) — SPEC v1.0 was implemented in app v0.6.0. Since then: session folders (F5),
+Status: v1.50 (2026-12-10, app v1.2.6) — SPEC v1.0 was implemented in app v0.6.0. Since then: session folders (F5),
 narrow and resizable sidebar (F6), Claude backups (F7), one instance per config (F8), working
 copies and backups without rsync (F9), desktop notifications (F4), git status and the
 repository check in the Files tab (B5, B6), Notes and Web tabs (N1, W1), notes for all sessions
@@ -1227,10 +1227,12 @@ internal/backup            Claude backups (rsync or built-in copy of ~/.claude, 
 internal/instance          one instance per config file (lock)
 internal/winstate          window size and position across restarts
 internal/reclog            Remote tab recordings
-frontend/src               main.js, terminal.js, files.js, notes.js, editor.js, markup.js,
+frontend/src               main.js, sessionui.js, menus.js, dialogs.js, settings.js, sync.js,
+                           sessions.js, containerwin.js, switcher.js, drag.js,
+                           terminal.js, files.js, notes.js, editor.js, markup.js,
                            spelling.js, appnotes.js, prompts.js,
                            web.js, ui.js, appearance.js, keys.js, fuzzy.js, format.js, cmdmenu.js,
-                           commands.js, style.css
+                           commands.js, styles/*.css
 ```
 
 ## 6. Security considerations

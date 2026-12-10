@@ -14,7 +14,7 @@ read its security section if the agent host can write to your repositories.
 New here? **[docs/TUTORIAL.md](docs/TUTORIAL.md)** takes you from the download to your first
 claude session, with screenshots (`make tutorial-pdf` makes a PDF of it).
 
-Status: v1.2.5: sessions with Local, Files (sizes, dates, sort by name or date), Remote,
+Status: v1.2.6: sessions with Local, Files (sizes, dates, sort by name or date), Remote,
 Notes (page trees with formatting, lists and check lists, spelling, D2 diagrams), Web and Q&A tabs, what changed per release (What's new), Remote tab recordings, session folders and tags,
 themes and color modes, quick switcher, a command menu and a prompts menu in the Local and Remote tabs, editable
 start commands, private shell history per session, activity badges, desktop notifications,
@@ -1211,7 +1211,11 @@ internal/profile       separate setups (-profile): folder, tmux, history and con
 internal/instance      one instance per config file (lock)
 internal/winstate      window size and position across restarts (window.json in the data dir)
 internal/reclog        Remote tab recordings: readable text, hidden passwords, time segments
-frontend/src           vanilla JS UI: main.js (app), terminal.js, files.js, notes.js (page tree),
+frontend/src           vanilla JS UI: main.js (the app: sidebar, state, keys), sessionui.js (a session's
+                       tabs), menus.js, dialogs.js, settings.js (Settings pages, cost history window),
+                       sync.js (working copies), sessions.js (session actions, export, import),
+                       containerwin.js (Dockerfile, Services), switcher.js, drag.js,
+                       terminal.js, files.js, notes.js (page tree),
                        editor.js and markup.js (notes editor: CodeMirror, formatting, lists),
                        spelling.js (word finder and checker: nspell), web.js,
                        appnotes.js and prompts.js (notes for all sessions, prompts menu), ui.js,
@@ -1222,7 +1226,7 @@ frontend/src           vanilla JS UI: main.js (app), terminal.js, files.js, note
                        Copy image), cost.js, tags.js, idle.js (stopping an idle claude),
                        dockerfile.js and services.js (container setup), osc52.js (clipboard
                        writes from the terminal), changes.js (What's new), vmshare.js (Check share,
-                       VM share setup…), style.css;
+                       VM share setup…), styles/*.css (imported in order by main.js);
                        *.test.mjs are the node --test unit tests
 build/                 app icon (the logo's square; `make icons` makes the smaller ones),
                        Windows/macOS resources for Wails

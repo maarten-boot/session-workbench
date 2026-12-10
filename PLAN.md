@@ -7,6 +7,18 @@ The milestones M0 to M6 and the releases up to v1.1.32 are in
 Notes in *italics* record where the implementation differs from the original plan.
 
 ## Releases since v1.2.0 (newest first)
+- v1.2.6 (2026-12-10): frontend split by feature, no change in behaviour (to cut the tokens read per task).
+  frontend/src/main.js (3781 lines) keeps `app`, the keys, theme and font (998 lines);
+  moved out unchanged: sessionui.js (a session's tabs), menus.js, dialogs.js, settings.js (with the cost
+  history window), sync.js (working copies), sessions.js (session actions, export, import),
+  containerwin.js (Dockerfile, Services), switcher.js, drag.js.
+  The modules import `app` from main.js (cyclic imports: their top level only declares).
+  The split was made by a script (statements by line range, imports and exports worked out),
+  checked by eslint (no undefined names, no unused imports; eslint in the scratchpad, not a dependency)
+  and by comparing the lines: the same, apart from imports, exports and a comment at the top of each module.
+  style.css (3178 lines) cut into 12 files in frontend/src/styles/, in the same order:
+  the built CSS is byte for byte the same as before.
+  Tests: npm and Go tests, make build, the full GUI suite (make -k smoke-all).
 - v1.2.5 (2026-12-10): windows resize at every side and corner (SPEC §4.7). The user: "currently
   the settings pane is only resizable from the bottom right corner, can we make it resizable also
   from all sides and all corners ?" For every window that moves (Settings, host, VM share,

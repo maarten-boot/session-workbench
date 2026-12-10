@@ -1,0 +1,208 @@
+/* The quick switcher, activity badges, the disconnect overlay. */
+
+/* --- quick switcher --- */
+
+dialog.switcher {
+    margin-top: 70px;
+    padding: 6px 6px 14px; /* room for the resize corner */
+    width: 560px;
+    box-sizing: border-box;
+    min-width: 320px;
+    min-height: 140px;
+    max-width: calc(100vw - 32px);
+    max-height: calc(100vh - 90px);
+    resize: both;
+    overflow: hidden;
+}
+
+dialog.switcher[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+dialog.switcher input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 8px 10px;
+    background: var(--input-bg);
+    color: var(--text-strong);
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    font: 1.077rem var(--ui-family, system-ui, sans-serif);
+    outline: none;
+}
+
+.switch-list {
+    flex: 1 1 auto; /* its rows' height, or what is left of a resized dialog */
+    min-height: 0;
+    max-height: 360px;
+    overflow-y: auto;
+    margin-top: 6px;
+}
+
+/* Resized: the list fills the dialog. */
+dialog.switcher[style*="height"] .switch-list {
+    max-height: none;
+}
+
+.switch-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.switch-item.selected {
+    background: var(--focus-selected);
+}
+
+.switch-item .dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--dot-idle);
+}
+
+.switch-item .dot.connected {
+    background: var(--dot-connected, var(--ok));
+}
+
+.switch-item .dot.exited {
+    background: var(--dot-exited, var(--warn));
+}
+
+.switch-item .dot.error {
+    background: var(--dot-error, var(--danger));
+}
+
+.switch-item .name {
+    color: var(--text-strong);
+    white-space: nowrap;
+}
+
+.switch-item .name b {
+    color: var(--accent);
+}
+
+.switch-item .where {
+    flex: 1 1 0; /* shrinks (ellipsis) instead of wrapping to its own line */
+    min-width: 0;
+    color: var(--muted);
+    font-size: 0.923rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    direction: rtl;
+    text-align: left;
+}
+
+.switch-item .desc {
+    flex-basis: 100%;
+    margin: -4px 0 0 18px;
+    color: var(--muted);
+    font-size: 0.923rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.switch-item .current, .switch-empty {
+    color: var(--faint);
+    font-size: 0.923rem;
+}
+
+.switch-empty {
+    padding: 8px 10px;
+}
+
+/* --- activity badges --- */
+
+.session .badge {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.session .badge.activity {
+    border: 2px solid var(--accent);
+    width: 4px;
+    height: 4px;
+}
+
+.session .badge.bell {
+    background: var(--warn);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 30%, transparent);
+}
+
+.session:has(.badge.bell) .name {
+    font-weight: 600;
+}
+
+#tabs button.activity::after, #tabs button.bell::after {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-left: 6px;
+    border-radius: 50%;
+    vertical-align: middle;
+    background: var(--accent);
+}
+
+#tabs button.bell::after {
+    background: var(--warn);
+}
+
+/* --- disconnect overlay --- */
+
+.term-overlay {
+    position: absolute;
+    z-index: 5;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: calc(100% - 40px);
+    padding: 8px 10px 8px 14px;
+    background: var(--menu-bg);
+    color: var(--text-strong);
+    border: 1px solid var(--border-strong);
+    border-left: 3px solid var(--warn);
+    border-radius: 6px;
+    box-shadow: 0 4px 16px var(--shadow);
+    font: 1rem var(--ui-family, system-ui, sans-serif);
+}
+
+.term-overlay button {
+    flex: none;
+    padding: 4px 10px;
+    border-radius: 4px;
+    border: 1px solid var(--btn-border);
+    background: var(--btn-bg);
+    color: var(--text-strong);
+    cursor: pointer;
+}
+
+.term-overlay button.primary {
+    background: #0e639c;
+    border-color: #0e639c;
+    color: #fff;
+}
+
+.session .dot.reconnecting {
+    background: var(--dot-exited, var(--warn));
+    animation: pulse 1s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+    from { opacity: 1; }
+    to { opacity: 0.3; }
+}
