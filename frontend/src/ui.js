@@ -249,7 +249,7 @@ export function textMenu(x, y, field) {
 // cursor shows where, a drag there moves that side (SPEC §4.7).
 function resizable(dlg) {
     const px = v => parseFloat(v) || 0;
-    // The edge under the mouse, for the cursor (style.css: also on the
+    // The edge under the mouse, for the cursor (styles/windows.css: also on the
     // backdrop, the part just outside the window).
     const mark = edge => edge ? dlg.dataset.resize = edge : delete dlg.dataset.resize;
     let dragging = false;

@@ -1,5 +1,5 @@
 // Host dialog helpers for a shared file system (SPEC F2c): the lines of
-// Check share and the sections of VM share setup…, as plain data; main.js
+// Check share and the sections of VM share setup…, as plain data; dialogs.js
 // draws them with textContent.
 
 // LEVELS: the mark and word before each finding; the word says it, the

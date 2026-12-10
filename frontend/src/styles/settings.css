@@ -20,7 +20,7 @@ dialog .grid {
 }
 
 /* Settings, the host dialog, VM share setup… and the repository check move
-   by their heading and resize at the corner (main.js moveWindow); what does
+   by their heading and resize at the corner (dialogs.js moveWindow); what does
    not fit scrolls. */
 #dlg-settings, #dlg-host, #dlg-vmshare, #dlg-repo, #dlg-costhistory {
     overflow: auto;

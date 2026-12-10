@@ -72,3 +72,11 @@
 - GUI suite: 592 checks ok. gui-smoke-appnotes failed once (the right-click paste: `menu=[` typed lost `=[`), passed alone.
   `make -k` had skipped the 22 smoke-ui scripts after it (a recipe stops at its first failure): run by hand, all passed.
 - The user: "commit when the GUI tests pass".
+
+## CI of 76dcbe8 and cross-check v1.2.6
+
+- The user pushed 76dcbe8; build run 48560013801 passed on linux-amd64, windows-amd64 and macos-universal; release skipped.
+- Cross-check: SPEC, README, CLAUDE.md file lists match the files.
+  Fixes: comments that named main.js or style.css for code that moved (vmshare.js → dialogs.js, ui.js → styles/windows.css,
+  styles/settings.css → dialogs.js moveWindow); PLAN said main.js has 998 lines, it has 1010 with the style imports.
+- The user: "yes commit".

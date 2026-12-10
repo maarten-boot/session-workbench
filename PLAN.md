@@ -8,7 +8,7 @@ Notes in *italics* record where the implementation differs from the original pla
 
 ## Releases since v1.2.0 (newest first)
 - v1.2.6 (2026-12-10): frontend split by feature, no change in behaviour (to cut the tokens read per task).
-  frontend/src/main.js (3781 lines) keeps `app`, the keys, theme and font (998 lines);
+  frontend/src/main.js (3781 lines) keeps `app`, the keys, theme and font (1010 lines with the style imports);
   moved out unchanged: sessionui.js (a session's tabs), menus.js, dialogs.js, settings.js (with the cost
   history window), sync.js (working copies), sessions.js (session actions, export, import),
   containerwin.js (Dockerfile, Services), switcher.js, drag.js.
