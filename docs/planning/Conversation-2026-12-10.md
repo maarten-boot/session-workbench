@@ -42,3 +42,15 @@
 - SPEC F18a and §4.7, PLAN, README, TUTORIAL and Tests.md checked against costhistory.js, resize.js, ui.js, main.js, index.html and style.css: they agree.
 - One fix: SPEC wrote *falling −n%* (a minus sign); the app and README show *falling -25%* (a hyphen): SPEC now says *falling -n%*.
 - The quick switcher still resizes at its corner only (SPEC L150, README): as intended, not one of the movable windows.
+
+## CI of d112f61 and v1.2.5
+
+- The user pushed d112f61 and tagged it v1.2.5 (the tag object points at d112f61).
+- Main run 48545450026 passed; tag run 48545457119 passed on linux-amd64, windows-amd64 and macos-universal, and the release job published v1.2.5 with the .tar.gz, .zip (Windows, macOS), .deb and .rpm.
+- Artifact check after the release: 3 artifacts from 2026-11-18 (macOS 29 MB, Linux 47 MB, Windows 14 MB) are older than 14 days; cleanup proposed to the user.
+- The user asked whether to reorganise the project to cut token cost; proposed: a project CLAUDE.md, main.js and style.css split by feature, PLAN.md's old history moved out.
+- The user: "do 1 and 4 now, 2 and 3 in v1.2.6".
+- 1: CLAUDE.md at the root (50 lines): where things are, build and test commands, the Settings tab positions, the release routine, style rules.
+- 4: PLAN.md cut from 720 to 143 lines: the milestones M0–M6, the work up to v0.9.7 and the releases v1.0.0 to v1.1.32 moved
+  to docs/planning/PLAN-history.md (587 lines, unchanged text); PLAN keeps the v1.2 releases, Next, Testing and Development setup.
+- 2 and 3 (main.js and style.css split by feature) planned for v1.2.6.
