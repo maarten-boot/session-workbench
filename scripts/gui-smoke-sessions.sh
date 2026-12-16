@@ -4,7 +4,7 @@
 # usage: xvfb-run -a -s "-screen 0 1400x900x24" scripts/gui-smoke-sessions.sh <binary> <outdir>
 BIN=$1; OUT=$2; mkdir -p $OUT
 . "$(dirname "$0")/smoke-lib.sh"
-SL=$HOME/share-local                  # local prefix (a symlink to the NFS path on the test VM)
+SL=$HOME/share-local                  # local prefix; remote prefix = its resolved path (same path when ~/share-local is a mount, e.g. virtiofs)
 NFS=$(readlink -f $SL)
 CFG=$OUT/config.toml
 cat >$CFG <<TOML
