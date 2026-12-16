@@ -7,6 +7,12 @@ The milestones M0 to M6 and the releases up to v1.1.32 are in
 Notes in *italics* record where the implementation differs from the original plan.
 
 ## Releases since v1.2.0 (newest first)
+- v1.2.7 (2026-12-16): dependencies from the rl-secure scan of the 1.2.6 .deb, no change in behaviour.
+  wails/v2 2.16.0 → 2.17.1 (CVE-2026-136628, IPC origin check on Linux), brotli 1.2.2 → 1.2.7 (CVE-2026-111497),
+  otel 1.33.0 → 1.47.0 (CVE-2026-128086), x/net 0.60.0 → 0.62.0 (CVE-2026-78661, CVE-2026-97045);
+  Wails CLI pin v2.17.1 (CI, scripts/deps.sh, README); THIRD-PARTY-NOTICES regenerated.
+  u-root v0.16.0 (CVE-2020-7665/7666/7669) and the `dev:dev` placeholder hints: false positives.
+  Left for later: x/net 0.64.0 and Go 1.27.5 (CVE-2026-97044, CVE-2026-97047), once at least 2 weeks old (from 2026-12-22).
 - v1.2.6 (2026-12-10): frontend split by feature, no change in behaviour (to cut the tokens read per task).
   frontend/src/main.js (3781 lines) keeps `app`, the keys, theme and font (1010 lines with the style imports);
   moved out unchanged: sessionui.js (a session's tabs), menus.js, dialogs.js, settings.js (with the cost
@@ -115,7 +121,8 @@ Notes in *italics* record where the implementation differs from the original pla
   TestThirdPartyNotices checks each listed module against go.mod's version.
 
 ## Next (ideas, not started)
-- None queued. (Output folding in the Remote tab was dropped 2026-11-25.)
+- x/net 0.64.0 and Go 1.27.5 (CVE-2026-97044, CVE-2026-97047) from 2026-12-22 (2-week rule).
+- None else queued. (Output folding in the Remote tab was dropped 2026-11-25.)
 
 ## Testing
 - docs/planning/Tests.md lists every test with the SPEC items it covers.

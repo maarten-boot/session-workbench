@@ -25,3 +25,18 @@
 - Wails CLI pin v2.16.0 → v2.17.1 in build.yml, scripts/deps.sh and README; SPEC names Wails v2.17.
 - Other projects: no other Wails project under ~/share-local or ~ (go.mod / wails.json search).
 - Full GUI suite on the upgraded build: 56 scripts, 581 checks ok, no failures.
+
+## CI of 3885dbe
+
+- Session resumed after `/clear`; no Handover.md, state read from this log and PLAN.md.
+- Run 49818497578 (3885dbe) passed on linux-amd64, windows-amd64 and macos-universal; release skipped.
+- Releases: v1.2.4, v1.2.5, v1.2.6; no artifacts older than 14 days, no cleanup needed.
+- Open: x/net 0.64.0 and Go 1.27.5 (CVE-2026-97044, CVE-2026-97047) once at least 2 weeks old;
+  release 1.2.7 with the dependency upgrades (user's call).
+
+## Release v1.2.7
+
+- The user: "release v1.2.7 now with the upgrades" (x/net 0.64.0 and Go 1.27.5 in a later release, after 2026-12-22).
+- wails.json 1.2.7; SPEC status v1.51 (app v1.2.7), the Wails decision note names v2.17; README status; PLAN entry and Next; Tests.md row.
+- What's new comes from the git history: nothing to add.
+- Go tests, npm tests (112 pass), `make build` passed.

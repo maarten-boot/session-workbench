@@ -1,6 +1,6 @@
 # Session Workbench — Specification
 
-Status: v1.50 (2026-12-10, app v1.2.6) — SPEC v1.0 was implemented in app v0.6.0. Since then: session folders (F5),
+Status: v1.51 (2026-12-16, app v1.2.7) — SPEC v1.0 was implemented in app v0.6.0. Since then: session folders (F5),
 narrow and resizable sidebar (F6), Claude backups (F7), one instance per config (F8), working
 copies and backups without rsync (F9), desktop notifications (F4), git status and the
 repository check in the Files tab (B5, B6), Notes and Web tabs (N1, W1), notes for all sessions
@@ -1314,7 +1314,7 @@ repository config and warns again whenever they change.
   backup is run; scheduled ones time out after 30 minutes.
 
 ## 7. Open questions
-1. ~~Wails v2 vs v3~~ → v2.16 (decided).
+1. ~~Wails v2 vs v3~~ → v2 (decided; v2.17 since app v1.2.7).
 2. ~~Should Files tab also show `git status` markers?~~ → yes, B5.
 3. ~~Multiple agent hosts?~~ → yes, see F0. Same local dir may be opened against different hosts
    (each gets its own session).
