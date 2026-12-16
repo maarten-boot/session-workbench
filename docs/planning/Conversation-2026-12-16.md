@@ -40,3 +40,11 @@
 - wails.json 1.2.7; SPEC status v1.51 (app v1.2.7), the Wails decision note names v2.17; README status; PLAN entry and Next; Tests.md row.
 - What's new comes from the git history: nothing to add.
 - Go tests, npm tests (112 pass), `make build` passed.
+
+## CI of e35aba7 (v1.2.7)
+
+- Run 49892805648: linux-amd64 and windows-amd64 passed; macos-universal cancelled after 15 min, never started
+  ("The job was not acquired by Runner of type hosted even after multiple attempts"; macOS arm64 capacity); release skipped.
+- No code cause; a rerun of the failed jobs is needed (the user runs it).
+- Cross-check SPEC/PLAN/code: go.mod, the Wails CLI pins (build.yml, deps.sh, README), SPEC and THIRD-PARTY-NOTICES agree; no fixes needed.
+- Rerun (attempt 2): macos-universal passed; all three platforms green; release skipped (no tag yet). Ready for the user to tag v1.2.7.
