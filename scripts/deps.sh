@@ -4,7 +4,7 @@
 #   scripts/deps.sh install  install what is missing (system packages via sudo)
 set -u
 MODE=${1:-check}
-WAILS_VERSION=v2.16.0
+WAILS_VERSION=v2.17.1
 GO_MIN=1.27
 NODE_MIN=18.0 # vite 6 (Ubuntu 24.04 ships 18.19)
 

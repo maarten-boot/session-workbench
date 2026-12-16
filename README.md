@@ -54,8 +54,8 @@ previous tag (`scripts/changes.sh --release vX.Y.Z`).
 ## Build
 
 Requirements: Go 1.27+ (an older Go, 1.21 or later, downloads 1.27 by itself in this folder,
-unless `GOTOOLCHAIN=local`), Node 18+ with npm, Wails CLI v2.16
-(`go install github.com/wailsapp/wails/v2/cmd/wails@v2.16.0`).
+unless `GOTOOLCHAIN=local`), Node 18+ with npm, Wails CLI v2.17
+(`go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.1`).
 
 Linux also needs `libgtk-3-dev libwebkit2gtk-4.1-dev build-essential pkg-config`.
 (`wails doctor` falsely reports libwebkit missing on systems that only ship

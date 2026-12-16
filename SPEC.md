@@ -1186,7 +1186,7 @@ large for one X request, so the 1024 px one never showed.
             │ PTY: local shell              │ PTY: ssh → agent host → tmux → claude
 ```
 
-- **Language/framework**: Go 1.27+ + Wails v2.16 (v3 is still beta). On Ubuntu 24.04+ build with
+- **Language/framework**: Go 1.27+ + Wails v2.17 (v3 is still beta). On Ubuntu 24.04+ build with
   `-tags webkit2_41` (libwebkit2gtk-4.1). Frontend is vanilla JS with xterm.js (terminals) and
   CodeMirror 6 (notes editor) installed via npm and bundled by Vite 6 (Node 18+); no frontend framework.
 - **PTY**: `github.com/aymanbagabas/go-pty` (Unix pty via creack/pty + Windows ConPTY behind one

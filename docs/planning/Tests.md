@@ -143,5 +143,7 @@ When a feature is added, add or extend a test here and name the SPEC item it cov
 - v1.2.6 (main.js and style.css split, no change in behaviour): npm (112) and Go tests, make build, the full GUI suite:
   592 checks ok; gui-smoke-appnotes failed once (`menu=[` typed into the shell lost `=[`), passed when run again.
   The built CSS is byte for byte the build of 483ef8d.
+- Dependency upgrade after the rl-secure scan of 1.2.6 (wails 2.17.1, brotli 1.2.7, otel 1.47.0, x/net 0.62.0): Go tests, make build,
+  the full GUI suite: 56 scripts, 581 checks ok, no failures.
 - `make -k smoke-all` stops a target's recipe at its first failing script: after a failure, run the rest of that target by hand
   (with `</dev/null` in a `while read` loop: xvfb-run reads stdin).
