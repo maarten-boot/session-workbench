@@ -48,3 +48,11 @@
 - No code cause; a rerun of the failed jobs is needed (the user runs it).
 - Cross-check SPEC/PLAN/code: go.mod, the Wails CLI pins (build.yml, deps.sh, README), SPEC and THIRD-PARTY-NOTICES agree; no fixes needed.
 - Rerun (attempt 2): macos-universal passed; all three platforms green; release skipped (no tag yet). Ready for the user to tag v1.2.7.
+
+## Release run of v1.2.7
+
+- Run 49900068826 (tag v1.2.7): linux-amd64 and windows-amd64 passed; macos-universal cancelled again
+  (runner not acquired, macOS capacity); release skipped, so no v1.2.7 release yet. Rerun of the failed jobs needed (the user).
+- Releases v1.2.4–v1.2.6; artifacts from 2026-12-10 and 2026-12-16, none older than 14 days.
+- Reruns by the user: attempt 4 passed (macos-universal 22:16); release job published v1.2.7 (Latest).
+- Releases now v1.2.4–v1.2.7; no artifacts older than 14 days, so no cleanup per the rule.
