@@ -41,3 +41,9 @@
 - Run 50041509197: linux-amd64 and windows-amd64 passed (Go tests incl. TestSSHSession, TestKeepArgs on Linux; Windows skips the shell ones);
   macos-universal cancelled again, no runner acquired (fourth time); rerun needed (the user).
 - Rerun (attempt 2): macos-universal passed; all three platforms green for the ssh sessions.
+
+## Release v1.3.0
+
+- Run 50051996514 (1cf6587, log only) passed on all three platforms.
+- The user: "wait for CI, then prepare the v1.3.0 release".
+- wails.json 1.3.0; SPEC status (app v1.3.0, F2d in the summary); README status; PLAN entry dated; Tests.md row.

@@ -1,17 +1,17 @@
-# Handover (2026-12-17)
+# Handover (2026-12-17, v1.3.0 prepared)
 
 ## Current state
 - v1.2.7 released (dependency upgrades from the rl-secure scan); SPEC §6 explains the u-root false match.
-- 62330f9: ssh sessions (SPEC F2d), v1.3.0 in progress; not released; wails.json still 1.2.7.
+- 62330f9: ssh sessions (SPEC F2d); CI green on all platforms (macOS after a rerun).
+- v1.3.0 release commit prepared (wails.json 1.3.0, SPEC, README, PLAN, Tests.md); the user pushes and tags.
 - Full GUI suite on 62330f9's code: 57 scripts, 591 checks ok; Go and npm tests (114) pass.
 
 ## Where the work stopped
-- ssh sessions done and committed; the user pushes.
-- CI of b01e7eb (run 50018381611): macOS job not acquired by a runner; rerun needed (the user).
+- v1.3.0 committed; waiting for push, CI, cross-check, tag.
 
 ## Next steps
-1. User pushes 62330f9; poll CI (scratchpad poll.sh: `RUN=<id> poll.sh`).
-2. Release v1.3.0: wails.json 1.3.0, SPEC status line (now v1.53 "app v1.3.0, in progress"), README status, PLAN entry without "(in progress)", Tests.md row, log.
+1. User pushes the v1.3.0 commit; poll CI (scratchpad poll.sh: `RUN=<id> poll.sh`); cross-check; the user tags v1.3.0; poll the release run.
+2. After the release: 4 releases; propose cleanup only if artifacts are older than 14 days.
 3. From 2026-12-22: x/net 0.64.0 and Go 1.27.5 (CVE-2026-97044, CVE-2026-97047); `make notices`.
 4. Later: other AI agent kinds next to claude (`claude:` prefix ready).
 

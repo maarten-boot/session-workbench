@@ -1,6 +1,6 @@
 # Session Workbench — Specification
 
-Status: v1.53 (2026-12-17, app v1.3.0, in progress) — SPEC v1.0 was implemented in app v0.6.0. Since then: session folders (F5),
+Status: v1.53 (2026-12-17, app v1.3.0) — SPEC v1.0 was implemented in app v0.6.0. Since then: session folders (F5),
 narrow and resizable sidebar (F6), Claude backups (F7), one instance per config (F8), working
 copies and backups without rsync (F9), desktop notifications (F4), git status and the
 repository check in the Files tab (B5, B6), Notes and Web tabs (N1, W1), notes for all sessions
@@ -29,7 +29,8 @@ the About page and as the app icon (§4.6 About), the day each session's cost st
 the Cost table (F18), a limit on active sessions that warns (F19), Settings with its tabs on the left (§4.6),
 the app's check intervals, message time and notification gap in Settings (§4.6 Checks), a Disconnect
 remembered across restarts (R3), the sidebar's colors (§4.6 Sidebar), and find and replace in the
-notes (N1e), and each session's cost history with its trend (F18a).
+notes (N1e), each session's cost history with its trend (F18a), and ssh sessions to machines
+without an agent host (F2d).
 Sections describe the implemented behaviour.
 
 ## 1. Problem

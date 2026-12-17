@@ -147,7 +147,7 @@ When a feature is added, add or extend a test here and name the SPEC item it cov
 - Dependency upgrade after the rl-secure scan of 1.2.6 (wails 2.17.1, brotli 1.2.7, otel 1.47.0, x/net 0.62.0): Go tests, make build,
   the full GUI suite: 56 scripts, 581 checks ok, no failures.
 - v1.2.7 (the dependency upgrade above, released): Go and npm tests, make build; the GUI suite result above holds (same code).
-- v1.3.0 in progress (ssh sessions, F2d): Go and npm tests (114), make build, the full GUI suite: 57 scripts, 591 checks ok;
+- v1.3.0 (ssh sessions, F2d): Go and npm tests (114), make build, the full GUI suite: 57 scripts, 591 checks ok;
   gui-smoke-folders and gui-smoke-listmenu needed one more "n" past New SSH session… in the + and list menus.
 - `make -k smoke-all` stops a target's recipe at its first failing script: after a failure, run the rest of that target by hand
   (with `</dev/null` in a `while read` loop: xvfb-run reads stdin).

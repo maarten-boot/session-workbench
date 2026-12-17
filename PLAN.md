@@ -7,7 +7,7 @@ The milestones M0 to M6 and the releases up to v1.1.32 are in
 Notes in *italics* record where the implementation differs from the original plan.
 
 ## Releases since v1.2.0 (newest first)
-- v1.3.0 (in progress): ssh sessions (SPEC F2d). The user: "i have been thinking of adding also plain ssh sessions,
+- v1.3.0 (2026-12-17): ssh sessions (SPEC F2d). The user: "i have been thinking of adding also plain ssh sessions,
   the tabs would stay mostly the same except for the web tab ... there would also be no cost data", then
   "for ssh sessions host and login name become paramers of the session and there is no need for host"; chosen:
   Local and Files (a local folder optional), keep it running per session (off by default; tmux, else screen),
