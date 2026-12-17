@@ -35,3 +35,8 @@
 - Cross-check: SPEC F2d corrected (machine and login: no `/`, login not starting with `-`; the Local tab's Back to the session directory
   goes to the local folder; copy path gives only the local path); F19 says ssh sessions do not count. Code matched otherwise.
 - The user: "wait for the tests, then commit it".
+
+## CI of 19a546e (ssh sessions)
+
+- Run 50041509197: linux-amd64 and windows-amd64 passed (Go tests incl. TestSSHSession, TestKeepArgs on Linux; Windows skips the shell ones);
+  macos-universal cancelled again, no runner acquired (fourth time); rerun needed (the user).
