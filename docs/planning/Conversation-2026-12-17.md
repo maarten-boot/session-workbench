@@ -40,3 +40,4 @@
 
 - Run 50041509197: linux-amd64 and windows-amd64 passed (Go tests incl. TestSSHSession, TestKeepArgs on Linux; Windows skips the shell ones);
   macos-universal cancelled again, no runner acquired (fourth time); rerun needed (the user).
+- Rerun (attempt 2): macos-universal passed; all three platforms green for the ssh sessions.
