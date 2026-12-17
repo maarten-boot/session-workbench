@@ -47,3 +47,15 @@
 - Run 50051996514 (1cf6587, log only) passed on all three platforms.
 - The user: "wait for CI, then prepare the v1.3.0 release".
 - wails.json 1.3.0; SPEC status (app v1.3.0, F2d in the summary); README status; PLAN entry dated; Tests.md row.
+
+## CI of 11d4da9 (v1.3.0)
+
+- Run 50059837640: linux-amd64 and windows-amd64 passed; macos-universal cancelled, no runner acquired (fifth time); rerun needed (the user).
+- Cross-check: version 1.3.0 in wails.json, SPEC, README, PLAN; nothing "in progress" left.
+- Rerun: macos-universal passed; all three platforms green. Ready for the user to tag v1.3.0.
+
+## Release run of v1.3.0
+
+- Run 50072927357 (tag v1.3.0): all three platforms and the release job passed on the first attempt; v1.3.0 published (Latest)
+  with the .deb, .rpm, Linux tar.gz, Windows and macOS zips.
+- Releases v1.2.4–v1.3.0 (5); artifacts from 2026-12-10, -16, -17: none older than 14 days, so no cleanup per the rule.
