@@ -59,3 +59,8 @@
 - Run 50072927357 (tag v1.3.0): all three platforms and the release job passed on the first attempt; v1.3.0 published (Latest)
   with the .deb, .rpm, Linux tar.gz, Windows and macOS zips.
 - Releases v1.2.4–v1.3.0 (5); artifacts from 2026-12-10, -16, -17: none older than 14 days, so no cleanup per the rule.
+
+## CI of 77a3fda
+
+- Run 50077008920 (77a3fda, log only) passed on linux-amd64, windows-amd64 and macos-universal; release skipped;
+  logged here, committed with the next real change.
