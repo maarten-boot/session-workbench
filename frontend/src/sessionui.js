@@ -429,9 +429,11 @@ class SessionUI {
     }
 
     // visibleTabs returns the shown tabs in the order set in Settings; a
-    // plain login has no Local and Files tabs (no local directory).
+    // plain login has no Local and Files tabs (no local directory); an ssh
+    // session no Web tab, and no Files tab without a local folder (F2d).
     visibleTabs() {
-        const none = this.data.plain ? ['local', 'files'] : [];
+        const none = this.data.plain ? ['local', 'files']
+            : this.data.kind === 'ssh' ? (this.data.local_path ? ['web'] : ['web', 'files']) : [];
         return tabOrder().filter(k => !none.includes(k)).map(k => this.tab(k)).filter(Boolean);
     }
 

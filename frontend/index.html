@@ -68,15 +68,26 @@
         <h2></h2>
         <div class="session-id" hidden></div><!-- Edit only: the session id, for information -->
         <label>Agent host
-            <select name="host"></select>
+            <select name="host"></select><!-- first entry "SSH: a machine (no agent host)", value "ssh:" (SPEC F2d) -->
         </label>
-        <label>Local directory
+        <div class="ssh-target" hidden>
+            <label>Machine (a name, address or ~/.ssh/config alias)
+                <input name="machine" autocomplete="off" spellcheck="false" placeholder="web01, 192.0.2.10">
+            </label>
+            <label>Login (empty: ssh's default)
+                <input name="login" autocomplete="off" spellcheck="false">
+            </label>
+            <label>Port (empty: 22)
+                <input name="port" autocomplete="off" spellcheck="false" inputmode="numeric" maxlength="5">
+            </label>
+        </div>
+        <label class="localdir-row">Local directory
             <select name="localdir">
                 <option value="yes">yes: a directory here, shared with the agent host</option>
                 <option value="no">no: a plain ssh login</option>
             </select>
         </label>
-        <label class="dir-row">Directory
+        <label class="dir-row"><span class="dir-label">Directory</span>
             <span class="row">
                 <input name="dir" autocomplete="off" spellcheck="false" placeholder="/path/to/repository">
                 <button type="button" name="browse">Browse…</button>
@@ -100,10 +111,10 @@
                 <input name="tags" autocomplete="off" spellcheck="false" maxlength="900" placeholder="e.g. client-x, go">
             </label>
         </div>
-        <label>Start in new remote session
+        <label class="mode-row">Start in new remote session
             <select name="mode"></select><!-- the start commands (Settings → Commands), filled by dialogs.js -->
         </label>
-        <label>Keep it in tmux on the agent host
+        <label class="tmux-row"><span class="tmux-label">Keep it in tmux on the agent host</span>
             <select name="tmux">
                 <option value="host">default</option>
                 <option value="yes">yes: it keeps running when the connection drops</option>

@@ -8,3 +8,30 @@
 - CVE-2020-7665/7666/7669 are in the zip, cpio and tar packages; OSV: fixed in 0.9.0, nothing for 7666; false match.
 - v0.16.0 and go-pty v0.2.3 are the newest; the alternative (creack/pty on Unix) not worth it.
 - The user: "add the note to SPEC, keep go-pty". SPEC §6 Dependency scans; SPEC v1.52.
+
+## CI of b01e7eb
+
+- Run 50018381611: linux and windows passed; macos-universal not acquired by a runner again (third time); rerun needed (the user).
+
+## SSH sessions (SPEC F2d, v1.3.0)
+
+- The user: plain ssh sessions, the tabs mostly the same except Web (greyed out or removed), no cost data.
+- Existing: plain logins (F2a), start mode shell, no tmux (F2b); asked what differs.
+- The user: "for claude sessions and later other ai agent sessions i need to explicitly declare whare they will run in isolation hence the pre defined host/docker first,
+  for ssh sessions host and login name become paramers of the session and there is no need for host";
+  prefix `ssh:` and `claude:` in the sidebar; Q&A stays; not in the Cost table.
+- Chosen (questions): Local and Files; keep it running per session, off by default ("if tmux is nit available and screen is we can use screen");
+  grouped by machine; v1.3.0.
+- Web hidden, not greyed (no grey text, never colour-only meaning).
+- Defaults for the open points: not counted for the active limit; `claude:` on the rows only; Local without a local folder starts in home.
+- The user: "yes put it in SPEC as F2d and implement".
+- Done: SPEC F2d (v1.53), config, session, remote (KeepArgs, KeepKillArgs), app (Local in home, Remote, kill, cost, Web, paths, requirements),
+  export/import, frontend (dialog, sidebar heading and menu, kind prefix in its own span, tabs, tag, cost rows, limit), Makefile, README, PLAN, Tests.md.
+- Tests: go test ./... and npm test (114) pass; gui-smoke-ssh 10 checks; login, tags, cost, activelimit, export, dialogs, switch, layout, sidebarcolors, sessions pass.
+- Not tested: export/import of an ssh session (no Go test for export; gui-smoke-export has no ssh session); screen only in the Go test (fake screen).
+- The user: "yes run the full GUI suite and the cross-check".
+- Full suite: gui-smoke-folders and gui-smoke-listmenu failed: they type "n" to reach New folder… / Notes for all sessions in the + and list menus,
+  and New SSH session… now comes second; fixed (n n, n n n). Then all 57 scripts pass, 591 checks (581 + gui-smoke-ssh's 10).
+- Cross-check: SPEC F2d corrected (machine and login: no `/`, login not starting with `-`; the Local tab's Back to the session directory
+  goes to the local folder; copy path gives only the local path); F19 says ssh sessions do not count. Code matched otherwise.
+- The user: "wait for the tests, then commit it".

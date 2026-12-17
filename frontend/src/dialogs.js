@@ -12,7 +12,7 @@ import {
     BrowseDirectory, CreateSession, KillRemote, PreviewSession, SaveHost, UpdateSession, TrustRepo, CheckShare,
     VMShareGuide,
 } from '../wailsjs/go/main/App';
-import {backsUp, folderChoices, hostWhere} from './menus';
+import {backsUp, folderChoices, hostWhere, sshLabel} from './menus';
 import {fillIdleChoices} from './settings';
 import {app} from './main';
 
@@ -77,11 +77,16 @@ async function overLimitOk(how, name) {
     return !w || confirmDialog({title: w.title, text: w.text, ok: w.ok, safe: true});
 }
 
+// SSH is the host select's value for an ssh session (SPEC F2d): no host's
+// name starts with "ssh:"; presetHost "ssh: <machine>" presets the machine.
+const SSH = 'ssh:';
+
 async function sessionDialog(s = null, presetHost = null, presetGroup = null) {
-    if (!s && app.state.hosts.length === 0) {
+    const sshPreset = presetHost?.startsWith(SSH);
+    if (!s && !sshPreset && app.state.hosts.length === 0) {
         if (!await hostDialog()) return;
     }
-    if (!s && !await overLimitOk('create')) return;
+    if (!s && !sshPreset && !await overLimitOk('create')) return; // ssh sessions do not count (F2d)
     const dlg = $('#dlg-session');
     const f = dlg.querySelector('form');
     const editing = !!s;
@@ -93,9 +98,14 @@ async function sessionDialog(s = null, presetHost = null, presetGroup = null) {
     idEl.replaceChildren(...(editing ? ['Id: ', el('code', {textContent: s.data.id}),
         ` — names it in config.toml, its folders (notes/${s.data.id}/, qa/${s.data.id}.json, ` +
         `working-copies/${s.data.id}/)${s.data.tmux ? ` and its tmux session ${s.data.tmux_name}` : ''}; it cannot be changed.`] : []));
-    f.elements.host.replaceChildren(...app.state.hosts.map(h => el('option', {value: h.name, textContent: `${h.name}  (${hostWhere(h)})`})));
+    f.elements.host.replaceChildren(el('option', {value: SSH, textContent: 'SSH: a machine (no agent host)'}),
+        ...app.state.hosts.map(h => el('option', {value: h.name, textContent: `${h.name}  (${hostWhere(h)})`})));
     const lastHost = store.get('lastHost', '');
-    f.elements.host.value = s?.data.host ?? presetHost ?? (app.state.hosts.some(h => h.name === lastHost) ? lastHost : app.state.hosts[0].name);
+    f.elements.host.value = s ? (s.data.kind === 'ssh' ? SSH : s.data.host) : sshPreset ? SSH
+        : presetHost ?? (app.state.hosts.some(h => h.name === lastHost) ? lastHost : app.state.hosts[0]?.name ?? SSH);
+    f.elements.machine.value = s?.data.machine ?? (sshPreset ? presetHost.slice(SSH.length).trim() : '');
+    f.elements.login.value = s?.data.login ?? '';
+    f.elements.port.value = s?.data.port ? String(s.data.port) : '';
     f.elements.dir.value = s?.data.local_path ?? '';
     f.elements.name.value = s?.data.name ?? '';
     f.elements.name.placeholder = '';
@@ -144,18 +154,40 @@ async function sessionDialog(s = null, presetHost = null, presetGroup = null) {
     // With or without a local directory: the host's default, fixed once
     // made; a container host always mounts one.
     const hostOf = () => app.state.hosts.find(h => h.name === f.elements.host.value);
-    const plain = () => f.elements.localdir.value === 'no';
+    const ssh = () => f.elements.host.value === SSH;
+    const plain = () => !ssh() && f.elements.localdir.value === 'no';
+    const port = () => {
+        const p = f.elements.port.value.trim();
+        return p === '' ? 0 : /^\d+$/.test(p) ? Number(p) : -1;
+    };
     f.elements.remotedir.value = s?.data.remote_dir ?? '';
     // tmux: the host's setting unless the session has its own.
-    const tmuxLabel = () => `default (${hostOf()?.tmux === false ? 'no: the host has no tmux' : 'yes'}, from the host)`;
+    const tmuxLabel = () => ssh() ? 'no: it ends with the connection (default)'
+        : `default (${hostOf()?.tmux === false ? 'no: the host has no tmux' : 'yes'}, from the host)`;
     f.elements.tmux.value = s?.data.tmux_own == null ? 'host' : s.data.tmux_own ? 'yes' : 'no';
     f.elements.tmux.options[0].textContent = tmuxLabel();
     const showKind = () => {
         const box = hostOf()?.kind === 'container';
         if (box) f.elements.localdir.value = 'yes';
         f.elements.localdir.disabled = editing || box;
+        // An ssh session: machine, login and port; an optional local
+        // folder; no start command; tmux or screen when asked (SPEC F2d).
+        dlg.querySelector('.ssh-target').hidden = !ssh();
+        dlg.querySelector('.localdir-row').hidden = ssh();
+        dlg.querySelector('.mode-row').hidden = ssh();
+        dlg.querySelector('.dir-label').textContent = ssh()
+            ? 'Local folder (optional: Local starts here and Files shows it; empty: Local starts in your home, no Files tab)'
+            : 'Directory';
+        f.elements.dir.placeholder = ssh() ? '(none)' : '/path/to/repository';
+        dlg.querySelector('.tmux-label').textContent = ssh() ? 'Keep it running on the machine'
+            : 'Keep it in tmux on the agent host';
+        f.elements.tmux.options[0].textContent = tmuxLabel();
+        f.elements.tmux.options[1].textContent = ssh() ? 'yes: in tmux, else screen; it keeps running when the connection drops'
+            : 'yes: it keeps running when the connection drops';
+        f.elements.tmux.options[2].hidden = ssh(); // for ssh, "no" is the default
+        if (ssh() && f.elements.tmux.value === 'no') f.elements.tmux.value = 'host';
         dlg.querySelector('.dir-row').hidden = plain();
-        dlg.querySelector('.remote-dir').hidden = !plain();
+        dlg.querySelector('.remote-dir').hidden = !plain() && !ssh();
         // A new plain login starts a shell (a start command without a
         // command), not the last mode used for agent sessions.
         const shell = starts.find(c => !c.command.trim());
@@ -169,6 +201,15 @@ async function sessionDialog(s = null, presetHost = null, presetGroup = null) {
     const update = async () => {
         if (editing) return;
         const n = ++seq;
+        if (ssh()) {
+            const p = await PreviewSession({kind: 'ssh', machine: f.elements.machine.value, login: f.elements.login.value,
+                port: port(), local_path: f.elements.dir.value, remote_dir: f.elements.remotedir.value, name: '', group: ''});
+            if (n !== seq) return;
+            f.elements.name.placeholder = p.name;
+            preview.classList.toggle('bad', !!p.error && !!f.elements.machine.value.trim());
+            preview.textContent = !f.elements.machine.value.trim() ? '' : p.error || `→ ssh ${sshWhere()}:${p.remote_path}`;
+            return;
+        }
         if (plain()) {
             const p = await PreviewSession({host: f.elements.host.value, local_path: '', name: '', start_mode: f.elements.mode.value,
                 color_mode: '', group: '', local_dir: false, remote_dir: f.elements.remotedir.value});
@@ -205,10 +246,11 @@ async function sessionDialog(s = null, presetHost = null, presetGroup = null) {
         showKind();
         update();
     };
-    f.elements.remotedir.oninput = () => {
+    f.elements.remotedir.oninput = f.elements.machine.oninput = f.elements.login.oninput = f.elements.port.oninput = () => {
         clearTimeout(timer);
         timer = setTimeout(update, 150);
     };
+    const sshWhere = () => sshLabel({machine: f.elements.machine.value.trim(), login: f.elements.login.value.trim(), port: port()});
     f.elements.browse.onclick = async () => {
         const host = app.state.hosts.find(h => h.name === f.elements.host.value);
         const start = f.elements.dir.value || app.state.workspace_roots?.[0] || host?.local_prefix || '';
@@ -223,6 +265,7 @@ async function sessionDialog(s = null, presetHost = null, presetGroup = null) {
     let created = null;
     const oldMode = s?.data.start_mode;
     const ok = await runDialog(dlg, async () => {
+        if (ssh() && port() < 0) throw new Error('the port is a number from 1 to 65535, or empty');
         if (editing) {
             await UpdateSession(s.id, {
                 name: f.elements.name.value || s.data.name, start_mode: f.elements.mode.value,
@@ -231,8 +274,16 @@ async function sessionDialog(s = null, presetHost = null, presetGroup = null) {
                 tags: parseTags(f.elements.tags.value),
                 idle_stop: f.elements.idle_stop.value,
                 ...(inBox ? {own_claude_volume: f.elements.claude_volume.value === 'own'} : {}),
-                ...(s.data.plain ? {remote_dir: f.elements.remotedir.value} : {}),
+                ...(s.data.plain || s.data.kind === 'ssh' ? {remote_dir: f.elements.remotedir.value} : {}),
+                ...(s.data.kind === 'ssh' ? {machine: f.elements.machine.value, login: f.elements.login.value, port: port()} : {}),
                 tmux: f.elements.tmux.value,
+            });
+        } else if (ssh()) {
+            created = await CreateSession({
+                kind: 'ssh', machine: f.elements.machine.value, login: f.elements.login.value, port: port(),
+                local_path: f.elements.dir.value, remote_dir: f.elements.remotedir.value, name: f.elements.name.value,
+                color_mode: '', group: f.elements.group.value, description: f.elements.description.value,
+                tags: parseTags(f.elements.tags.value), tmux: f.elements.tmux.value === 'yes' ? true : null,
             });
         } else {
             created = await CreateSession({
@@ -245,7 +296,7 @@ async function sessionDialog(s = null, presetHost = null, presetGroup = null) {
             store.set('lastHost', f.elements.host.value);
             if (!plain()) store.set('lastMode', f.elements.mode.value); // a login's shell is not the agents' default
         }
-    }, editing || plain() ? f.elements.name : f.elements.dir);
+    }, ssh() && !editing ? f.elements.machine : editing || plain() ? f.elements.name : f.elements.dir);
     if (!ok) return;
     await app.reload();
     if (created) app.select(app.sessions.get(created.id));

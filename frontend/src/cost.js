@@ -97,7 +97,8 @@ export function sessionCost(a) {
 // day its cost starts (first, "" when nothing was counted), its today and
 // total, then their sum.
 export function costRows(sessions, s) {
-    const rows = sessions.map(d => {
+    // An ssh session runs no claude: not in the table (SPEC F2d).
+    const rows = sessions.filter(d => d.kind !== 'ssh').map(d => {
         const a = s?.sessions?.[d.id];
         return {id: d.id, name: d.name, host: d.host, first: a?.first ?? '', today: a?.today ?? 0, total: a?.total ?? 0};
     });

@@ -105,6 +105,10 @@ export namespace config {
 	    remote_dir: string;
 	    tmux?: boolean;
 	    idle_stop: string;
+	    kind: string;
+	    machine: string;
+	    login: string;
+	    port: number;
 	
 	    static createFrom(source: any = {}) {
 	        return new Session(source);
@@ -136,6 +140,10 @@ export namespace config {
 	        this.remote_dir = source["remote_dir"];
 	        this.tmux = source["tmux"];
 	        this.idle_stop = source["idle_stop"];
+	        this.kind = source["kind"];
+	        this.machine = source["machine"];
+	        this.login = source["login"];
+	        this.port = source["port"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -774,6 +782,7 @@ export namespace main {
 	    host_exists: boolean;
 	    not_imported: string[];
 	    plain: boolean;
+	    ssh: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new ImportInfo(source);
@@ -786,6 +795,7 @@ export namespace main {
 	        this.host_exists = source["host_exists"];
 	        this.not_imported = source["not_imported"];
 	        this.plain = source["plain"];
+	        this.ssh = source["ssh"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -1364,6 +1374,9 @@ export namespace session {
 	    commands: config.Command[];
 	    remote_dir?: string;
 	    tmux: string;
+	    machine?: string;
+	    login?: string;
+	    port?: number;
 	
 	    static createFrom(source: any = {}) {
 	        return new Edit(source);
@@ -1384,6 +1397,9 @@ export namespace session {
 	        this.commands = this.convertValues(source["commands"], config.Command);
 	        this.remote_dir = source["remote_dir"];
 	        this.tmux = source["tmux"];
+	        this.machine = source["machine"];
+	        this.login = source["login"];
+	        this.port = source["port"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -1416,6 +1432,10 @@ export namespace session {
 	    local_dir?: boolean;
 	    remote_dir: string;
 	    tmux?: boolean;
+	    kind: string;
+	    machine: string;
+	    login: string;
+	    port: number;
 	
 	    static createFrom(source: any = {}) {
 	        return new NewSession(source);
@@ -1434,6 +1454,10 @@ export namespace session {
 	        this.local_dir = source["local_dir"];
 	        this.remote_dir = source["remote_dir"];
 	        this.tmux = source["tmux"];
+	        this.kind = source["kind"];
+	        this.machine = source["machine"];
+	        this.login = source["login"];
+	        this.port = source["port"];
 	    }
 	}
 	export class Preview {
@@ -1482,6 +1506,11 @@ export namespace session {
 	    claude: boolean;
 	    hosts: string[];
 	    error: string;
+	    kind: string;
+	    machine: string;
+	    login: string;
+	    port: number;
+	    target: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new View(source);
@@ -1516,6 +1545,11 @@ export namespace session {
 	        this.claude = source["claude"];
 	        this.hosts = source["hosts"];
 	        this.error = source["error"];
+	        this.kind = source["kind"];
+	        this.machine = source["machine"];
+	        this.login = source["login"];
+	        this.port = source["port"];
+	        this.target = source["target"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

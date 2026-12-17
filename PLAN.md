@@ -7,6 +7,18 @@ The milestones M0 to M6 and the releases up to v1.1.32 are in
 Notes in *italics* record where the implementation differs from the original plan.
 
 ## Releases since v1.2.0 (newest first)
+- v1.3.0 (in progress): ssh sessions (SPEC F2d). The user: "i have been thinking of adding also plain ssh sessions,
+  the tabs would stay mostly the same except for the web tab ... there would also be no cost data", then
+  "for ssh sessions host and login name become paramers of the session and there is no need for host"; chosen:
+  Local and Files (a local folder optional), keep it running per session (off by default; tmux, else screen),
+  grouped by machine, `ssh:` / `claude:` before each session's second line, Q&A stays, not in the Cost table.
+  config.Session `kind = "ssh"`, `machine`, `login`, `port` (target `[login@]machine` or `ssh://…:port`), no host;
+  session.resolveSSH makes a host from the session (name `ssh: <machine>`, kind ssh); remote.KeepArgs and
+  KeepKillArgs; excluded from cost, idle stop, Switch host, requirements, working copies, Web; export/import keep it;
+  no host name may start with `ssh:`. Frontend: New session's first host entry, machine/login/port fields,
+  the heading's menu, the tabs, the kind before the path (its own span: the path is cut from the left), the
+  `ssh` tag, not counted for the active limit. Tests: TestSSHSession, TestSSHTarget, TestKeepArgs,
+  TestKeepKillArgs, activelimit/cost/tags tests, gui-smoke-ssh.
 - v1.2.7 (2026-12-16): dependencies from the rl-secure scan of the 1.2.6 .deb, no change in behaviour.
   wails/v2 2.16.0 → 2.17.1 (CVE-2026-136628, IPC origin check on Linux), brotli 1.2.2 → 1.2.7 (CVE-2026-111497),
   otel 1.33.0 → 1.47.0 (CVE-2026-128086), x/net 0.60.0 → 0.62.0 (CVE-2026-78661, CVE-2026-97045);
@@ -122,6 +134,7 @@ Notes in *italics* record where the implementation differs from the original pla
 
 ## Next (ideas, not started)
 - x/net 0.64.0 and Go 1.27.5 (CVE-2026-97044, CVE-2026-97047) from 2026-12-22 (2-week rule).
+- Later: other AI agent kinds next to claude (the `claude:` prefix is ready for them).
 - None else queued. (Output folding in the Remote tab was dropped 2026-11-25.)
 
 ## Testing

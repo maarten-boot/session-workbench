@@ -1,6 +1,6 @@
 # Session Workbench — Specification
 
-Status: v1.52 (2026-12-17, app v1.2.7) — SPEC v1.0 was implemented in app v0.6.0. Since then: session folders (F5),
+Status: v1.53 (2026-12-17, app v1.3.0, in progress) — SPEC v1.0 was implemented in app v0.6.0. Since then: session folders (F5),
 narrow and resizable sidebar (F6), Claude backups (F7), one instance per config (F8), working
 copies and backups without rsync (F9), desktop notifications (F4), git status and the
 repository check in the Files tab (B5, B6), Notes and Web tabs (N1, W1), notes for all sessions
@@ -57,6 +57,7 @@ A cross-platform (Linux, Windows, macOS) desktop app running on the **host** tha
 | **Web**    | Build runs and web links of the repository (W1)                                 |
 | **Q&A**    | Questions to Claude (Claude API, Claude Code or own commands), with the answers (Q1) |
 
+An ssh session (F2d) has no Web tab, and no Files tab without a local folder.
 A session reopens on the tab used last; new sessions start on Local. The order of the tabs and
 which are shown is a setting (`tab_order`, `hidden_tabs`; Settings → Appearance); tabs added in a newer
 version are appended to a saved order. The current tab is marked like the current session in
@@ -111,6 +112,19 @@ links      = [{ name = "Staging", url = "https://staging.example.com" }]   # opt
 commands   = [{ name = "test", command = "make test" }]   # optional, command menu (T5)
 record     = "on"                      # optional, "on"/"off" overrides record_remote (F10)
 history    = "off"                     # optional, "on"/"off" overrides private_history (L4)
+```
+An ssh session (F2d) has no `host` and no `start_mode`:
+```toml
+[[sessions]]
+id         = "s-91c2"
+name       = "web01"
+kind       = "ssh"
+machine    = "web01"                   # a name, address or ~/.ssh/config alias
+login      = "admin"                   # optional
+port       = 2222                      # optional
+remote_dir = "/var/log"                # optional, where the shell starts
+local_path = "/home/mboot/ops"         # optional, Local and Files tabs
+tmux       = true                      # optional, keep it running (tmux, else screen)
 ```
 Session ids are generated (`s-` + 4 hex digits) and restricted to `[a-z0-9-]`, starting with a
 letter or digit, at most 63 characters.
@@ -196,6 +210,41 @@ host's `local_prefix`), e.g. `~/share-local/workspace`.
   (`mkdir`, `mount -t virtiofs|9p`, `id -u` with this computer's user id) and the
   `/etc/fstab` line (only for an absolute remote prefix; spaces as `\040`), each with Copy.
   A local prefix that is not an absolute Linux path, or no remote prefix, is said first.
+- F2d. SSH sessions: a plain ssh session to a machine of the user's own, without an agent host
+  (no host profile to manage; claude and later other AI agents keep running on the hosts and
+  containers declared for them, isolated, F0, C1). New session → *Agent host*: its first entry
+  *SSH: a machine (no agent host)*. Stored on the session (`kind = "ssh"`, no `host`):
+  `machine` (a name, address or `~/.ssh/config` alias; required; no spaces, `@` or `/`, not starting
+  with `-`), `login` (optional: else ssh's own default or the alias's `User`; no spaces, `@`, `:` or
+  `/`, not starting with `-`), `port` (optional, 1–65535: else 22 or the alias's), `remote_dir` (where the shell
+  starts: absolute or `~/…`; empty: the login's home), `local_path` (optional: a local folder),
+  `tmux` (*Keep it running*, default no). The ssh target is `[login@]machine`, with a port
+  `ssh://[login@]machine:port` (an IPv6 address in brackets). Machine, login, port and remote
+  folder can be changed in Edit…; the local folder is fixed once made.
+  - Remote tab: `ssh -t <target>` with the forced options (R1), the login shell in the remote
+    folder (a missing one exits 3, as in R1); no start command (a shell), no claude.
+    *Keep it running* yes: tmux when the machine has it (`tmux new-session -A -s cw-<id>`, as
+    R2), else GNU screen (`screen -D -R -S cw-<id>`), else a plain shell with a line saying
+    neither is there; End remote session… ends the tmux or screen session.
+    No: it ends with the connection (as F2b).
+  - Tabs: Local, Files, Remote, Notes, Q&A; never Web. With a local folder, Local starts there and
+    Files shows it (git status, repository check); without one, Local starts in the home folder
+    and there is no Files tab. There is no path mapping between the two sides, so no working
+    copies, live share, Claude backups, requirements or Switch host (the backend refuses them),
+    and Files' *copy path* gives only the local one; the Local tab's *Back to the session
+    directory* goes to the local folder.
+  - No cost: left out of the Cost table, its history (F18, F18a) and the session's balloon (`cost_per_session`);
+    no idle stop (F17), no claude states; not counted for the limit on active sessions (F19).
+  - Sidebar: grouped by machine under the heading `ssh: <machine>` (made from the sessions; its
+    menu has New SSH session here…; no host to edit or delete), like a host's group, inside folders
+    as well. Each session's second line says what it is: `ssh: [login@]machine[:port]` for an ssh session,
+    `claude: <local path>` for a session on an agent host (`claude: ssh login: <folder>` for a plain
+    login, F2a), so other agent kinds can be told apart later. The group name counts as its host
+    tag (F5a); a host's name cannot start with `ssh:`.
+  - Recordings and the Q&A log go to `<logs>/ssh <machine>/ssh/<id>/` (the heading, made safe as a folder name). Notifications (bell,
+    activity), notes, tags, folders, Deactivate, Disconnect and Delete work as for any session.
+    Export keeps the kind, machine, login, port and remote folder (the project part only with a local
+    folder); import keeps an ssh session one.
 - F3. Sessions persist in config; on app start all sessions are restored (terminals re-attach lazily
   on first view, or eagerly — configurable; never for an inactive session, F15).
 - F4. Activity indicator: a session gets a badge when a non-visible terminal (or any terminal
@@ -600,7 +649,8 @@ host's `local_prefix`), e.g. `~/share-local/workspace`.
 - F19. A limit on active sessions (frontend/src/activelimit.js). `[ui] max_active_sessions`
   (Settings → Terminals, *Warn above this many active sessions*; empty or 0: no limit, at most
   1000; a hand-edited value out of range is dropped when the config loads) is how many sessions
-  may be active: those in the sidebar's Active list, every session not marked inactive. Going
+  may be active: those in the sidebar's Active list, every session not marked inactive (ssh
+  sessions, F2d, do not count). Going
   over it is allowed, with a warning:
   - Before one more session becomes active beyond the limit — New session, Activate session
     (session menu or the inactive notice's button), Import session… — a dialog says how many

@@ -29,7 +29,7 @@ import {
 import {SessionUI} from './sessionui';
 import {quickSwitcher} from './switcher';
 import {enableDrag, enableDrop, enableFolderDrop} from './drag';
-import {backsUp, backupText, folderMenu, hostMenu, hostWhere, listMenu, newMenu, sessionMenu, where} from './menus';
+import {backsUp, backupText, folderMenu, hostMenu, hostWhere, kindLabel, listMenu, newMenu, place, sessionMenu, where} from './menus';
 import {hostDialog, sessionDialog} from './dialogs';
 import {settingsDialog, whatsNew} from './settings';
 import {fullItems, getFromAgent, saveState, showQuitSaving, syncSendDialog} from './sync';
@@ -573,9 +573,12 @@ const app = {
         for (const g of f.hosts) {
             const group = el('div', {className: 'host-group'});
             const more = el('button', {className: 'icon more', textContent: '⋯', title: 'Host actions'});
-            const head = el('div', {className: 'host-head', title: g.host ? hostWhere(g.host) : 'host not configured'},
+            // An ssh session's machine (SPEC F2d) has a heading, not a host.
+            const ssh = !g.host && g.sessions.length > 0 && g.sessions.every(x => x.data.kind === 'ssh');
+            const head = el('div', {className: 'host-head', title: g.host ? hostWhere(g.host)
+                    : ssh ? `ssh sessions to ${g.name.slice(5)} (no agent host)` : 'host not configured'},
                 el('span', {className: 'caret', textContent: '▾'}),
-                el('span', {className: 'label', textContent: g.name + (g.host ? '' : ' (missing)')}),
+                el('span', {className: 'label', textContent: g.name + (g.host || ssh ? '' : ' (missing)')}),
                 el('span', {className: 'backup-warn', textContent: '⚠', hidden: true}), more);
             paint(head, this.state.ui.host_colors?.[g.name], minText(this.state.ui)); // Settings → Sidebar
             if (g.host && g.host.kind !== 'container') this.hostHeads.push({name: g.name, target: g.host.ssh_target, head});
@@ -637,7 +640,7 @@ const app = {
         s.notifiedTab = tab.key;
         tab = tab.label;
         const where = `${s.data.name} · ${s.data.host}`;
-        Notify(s.id, tab === 'Remote' ? 'Claude is waiting' : `Bell in ${tab}`, where).catch(() => {});
+        Notify(s.id, tab === 'Remote' && s.data.kind !== 'ssh' ? 'Claude is waiting' : `Bell in ${tab}`, where).catch(() => {});
     },
 
     // clearWaiting withdraws a session's notification once it is looked at.
@@ -720,7 +723,9 @@ const app = {
             el('span', {className: 'abbr', textContent: initials(d.name)}),
             el('div', {className: 'text'},
                 el('div', {className: 'name', textContent: d.name}),
-                el('div', {className: 'sub', textContent: '‎' + where(d) + (d.inactive ? ' · inactive' : d.disconnected ? ' · disconnected' : '') + '‎'})),
+                // What it is, then where: the kind stays when a long path is cut (SPEC F2d).
+                el('div', {className: 'sub'}, el('span', {className: 'kind', textContent: kindLabel(d)}),
+                    el('span', {className: 'path', textContent: '‎' + place(d) + (d.inactive ? ' · inactive' : d.disconnected ? ' · disconnected' : '') + '‎'}))),
             el('span', {className: 'inactive-mark', textContent: '⏸', hidden: !d.inactive,
                 title: 'Inactive: nothing connects (session menu → Activate session)'}),
             el('span', {className: 'idle-mark', textContent: '💤', hidden: !this.idleStopped?.has(d.id),

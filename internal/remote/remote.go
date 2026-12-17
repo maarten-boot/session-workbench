@@ -270,3 +270,52 @@ func KillArgs(target, id string) ([]string, error) {
 	args := append([]string{"-T", "-o", "BatchMode=yes"}, optionsFor(target)...)
 	return append(args, "--", target, `exec "$SHELL" -lc `+Quote(tmux)), nil
 }
+
+// NoMultiplexer is what KeepArgs prints when the machine has neither tmux
+// nor screen.
+const NoMultiplexer = "neither tmux nor screen on this machine: a plain shell that ends with the connection"
+
+// KeepArgs is AttachArgs for an ssh session that keeps running (SPEC F2d):
+// tmux when the machine has it, else GNU screen, else a plain shell (with
+// NoMultiplexer on stderr). The choice runs in /bin/sh, started from the
+// login shell so that PATH is the login's (tmux from Homebrew). The shell
+// starts in remotePath; a missing one exits with ExitMissingDir.
+func KeepArgs(target, id, remotePath string, privateHistory bool) ([]string, error) {
+	if err := checkTarget(target); err != nil {
+		return nil, err
+	}
+	if !ValidID(id) {
+		return nil, fmt.Errorf("remote: invalid session id %q", id)
+	}
+	if err := CheckRemotePath(remotePath); err != nil {
+		return nil, err
+	}
+	pane, _ := paneCommand("")
+	if privateHistory {
+		pane = historyEnv(id) + pane
+	}
+	name := TmuxName(id)
+	script := fmt.Sprintf(`cd %s || { printf '%%s\n' %s >&2; exit %d; }; `+
+		`if command -v tmux >/dev/null 2>&1; then exec tmux new-session -A -s %s -c "$PWD" %s; fi; `+
+		`if command -v screen >/dev/null 2>&1; then exec screen -D -R -S %s /bin/sh -c %s; fi; `+
+		`printf '%%s\n' %s >&2; %s`,
+		ShellPath(remotePath), Quote("session directory "+remotePath+" does not exist on this host"), ExitMissingDir,
+		name, Quote(pane), name, Quote(pane), Quote(NoMultiplexer), pane)
+	args := append([]string{"-t"}, sshOptions...)
+	return append(args, "--", target, `exec "$SHELL" -lc `+Quote("exec /bin/sh -c "+Quote(script))), nil
+}
+
+// KeepKillArgs ends an ssh session's tmux or screen session (KeepArgs);
+// one that does not exist counts as ended.
+func KeepKillArgs(target, id string) ([]string, error) {
+	if err := checkTarget(target); err != nil {
+		return nil, err
+	}
+	if !ValidID(id) {
+		return nil, fmt.Errorf("remote: invalid session id %q", id)
+	}
+	name := TmuxName(id)
+	script := "tmux kill-session -t " + Quote("="+name) + " 2>/dev/null; screen -S " + Quote(name) + " -X quit >/dev/null 2>&1; true"
+	args := append([]string{"-T", "-o", "BatchMode=yes"}, optionsFor(target)...)
+	return append(args, "--", target, `exec "$SHELL" -lc `+Quote("exec /bin/sh -c "+Quote(script))), nil
+}

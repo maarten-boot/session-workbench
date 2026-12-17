@@ -64,7 +64,7 @@ type Session struct {
 	// Description is shown in a balloon when hovering over the session in
 	// the sidebar (after UI.DescriptionDelay).
 	Description string            `toml:"description,omitempty" json:"description"`
-	Host        string            `toml:"host" json:"host"`
+	Host        string            `toml:"host,omitempty" json:"host"` // "" for an ssh session (Kind)
 	LocalPath   string            `toml:"local_path,omitempty" json:"local_path"` // "" for a plain login
 	StartMode   string            `toml:"start_mode" json:"start_mode"`
 	Env         map[string]string `toml:"env,omitempty" json:"env"`               // extra env for the Local tab
@@ -114,6 +114,47 @@ type Session struct {
 	// IdleStop overrides UI.IdleStop for this session: a duration (1m to
 	// 24h), "off", or "" to follow it.
 	IdleStop string `toml:"idle_stop,omitempty" json:"idle_stop"`
+	// Kind is "" (a session on the agent host Host) or KindSSH: a plain
+	// ssh session to Machine, without a host profile (SPEC F2d); Host is
+	// then empty, LocalPath optional and Tmux "keep it running" (default
+	// no: tmux, else screen).
+	Kind    string `toml:"kind,omitempty" json:"kind"`
+	Machine string `toml:"machine,omitempty" json:"machine"`
+	Login   string `toml:"login,omitempty" json:"login"`
+	Port    int    `toml:"port,omitempty" json:"port"`
+}
+
+// KindSSH is the Kind of an ssh session (SPEC F2d).
+const KindSSH = "ssh"
+
+// SSHGroupPrefix starts the sidebar heading of an ssh session's machine
+// ("ssh: web01"); a host's name cannot start with it.
+const SSHGroupPrefix = "ssh: "
+
+// IsSSH reports whether s is an ssh session (SPEC F2d).
+func (s Session) IsSSH() bool { return s.Kind == KindSSH }
+
+// SSHGroup is the sidebar group (and log folder) of an ssh session.
+func (s Session) SSHGroup() string { return SSHGroupPrefix + s.Machine }
+
+// SSHTarget is an ssh session's target: [login@]machine, with a port
+// ssh://[login@]machine:port (an IPv6 address in brackets).
+func (s Session) SSHTarget() string {
+	t := s.Machine
+	if s.Login != "" {
+		t = s.Login + "@" + t
+	}
+	if s.Port == 0 {
+		return t
+	}
+	m := s.Machine
+	if strings.Contains(m, ":") {
+		m = "[" + m + "]"
+	}
+	if s.Login != "" {
+		m = s.Login + "@" + m
+	}
+	return fmt.Sprintf("ssh://%s:%d", m, s.Port)
 }
 
 // Command is an entry of the command menu of the Local and Remote tabs:

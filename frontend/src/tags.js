@@ -25,6 +25,7 @@ export const STATES = {
     inactive: 'Inactive sessions (kept for later)',
     container: 'Sessions in a container on this computer',
     login: 'Plain ssh logins (no local directory)',
+    ssh: 'SSH sessions to a machine (no agent host)',
     stopped: 'claude stopped after waiting for input (💤)',
     todo: 'Notes with a TODO line (▲)',
     warning: 'The repository check found hooks or settings (⚠)',
@@ -48,6 +49,7 @@ export function sessionTags(d, state = {}) {
     add(d.inactive ? 'inactive' : 'active', 'state');
     if (d.files === 'container') add('container', 'state');
     if (d.plain) add('login', 'state');
+    if (d.kind === 'ssh') add('ssh', 'state'); // an ssh session (SPEC F2d)
     for (const k of ['stopped', 'todo', 'warning']) if (state[k]) add(k, 'state');
     return out;
 }

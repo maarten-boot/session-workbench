@@ -170,6 +170,7 @@ smoke-ui: build
 	$(XVFB) scripts/gui-smoke-export.sh build/bin/session-workbench $(SMOKE_OUT)-export
 	$(XVFB) scripts/gui-smoke-profile.sh build/bin/session-workbench $(SMOKE_OUT)-profile
 	$(XVFB) scripts/gui-smoke-login.sh build/bin/session-workbench $(SMOKE_OUT)-login
+	$(XVFB) scripts/gui-smoke-ssh.sh build/bin/session-workbench $(SMOKE_OUT)-ssh
 	$(XVFB) scripts/gui-smoke-inactive.sh build/bin/session-workbench $(SMOKE_OUT)-inactive
 	$(XVFB) scripts/gui-smoke-switch.sh build/bin/session-workbench $(SMOKE_OUT)-switch
 	$(XVFB) scripts/gui-smoke-idle.sh build/bin/session-workbench $(SMOKE_OUT)-idle

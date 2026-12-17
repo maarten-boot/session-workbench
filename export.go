@@ -73,8 +73,8 @@ func (a *App) exportSources(id string) (exportSources, error) {
 		s.history = filepath.Join(a.dataDir, "history", id+".history")
 	}
 	s.copies, _ = a.savedBase(id)
-	if r.Plain {
-		return s, nil // a plain login: no directory, no Dockerfile
+	if r.Plain || r.LocalPath == "" {
+		return s, nil // a plain login or an ssh session without a local folder: no directory, no Dockerfile
 	}
 	spec := container.Spec{ID: id, LocalPath: r.LocalPath}
 	if a.dataDir != "" {
@@ -178,7 +178,7 @@ func (a *App) ExportParts(id string) ([]ExportPart, error) {
 	p = part(sessionarchive.PartCopies, "Saved agent copies")
 	p.Files, p.Size = dirStats(s.copies, nil)
 	parts = append(parts, p)
-	if !s.r.Plain { // a plain login has no project directory
+	if s.r.LocalPath != "" && !s.r.Plain { // a plain login has no project directory
 		p = part(sessionarchive.PartProject, "The project directory")
 		p.Files, p.Size, p.Note = -1, -1, s.r.LocalPath+": tracked and untracked files and .git, not what .gitignore excludes"
 		parts = append(parts, p)
@@ -258,7 +258,9 @@ func (a *App) writeExport(s exportSources, parts []string, file string) (ExportR
 	}
 	m := sessionarchive.Manifest{Format: sessionarchive.Format, App: version, Exported: time.Now().UTC(),
 		Session: s.r.Session, Host: s.r.Host}
-	m.Host.SSHTarget = a.hostTarget(s.r.Host.Name) // the configured one, not "sw-<id>"
+	if !s.r.IsSSH() { // an ssh session's host is made from the session itself
+		m.Host.SSHTarget = a.hostTarget(s.r.Host.Name) // the configured one, not "sw-<id>"
+	}
 	have := func(p string) { m.Parts = append(m.Parts, p) }
 	addErr := func(err error) error {
 		if err != nil {
@@ -332,7 +334,7 @@ func (a *App) writeExport(s exportSources, parts []string, file string) (ExportR
 		}
 		have(sessionarchive.PartCopies)
 	}
-	if want[sessionarchive.PartProject] && !s.r.Plain {
+	if want[sessionarchive.PartProject] && !s.r.Plain && s.r.LocalPath != "" {
 		ctx, cancel := context.WithTimeout(a.ctx, 2*time.Minute)
 		files, err := sessionarchive.ProjectFiles(ctx, s.r.LocalPath)
 		cancel()
@@ -440,6 +442,9 @@ type ImportInfo struct {
 	NotImported []string `json:"not_imported"`
 	// Plain: the session is a plain login (no directory to choose).
 	Plain bool `json:"plain"`
+	// SSH: an ssh session (SPEC F2d): no host to choose; a directory only
+	// when it had a local folder (else Plain).
+	SSH bool `json:"ssh"`
 }
 
 // ImportOpen asks for an archive and reads its manifest (nil: cancelled).
@@ -461,7 +466,8 @@ func (a *App) importInfo(file string) (*ImportInfo, error) {
 		return nil, err
 	}
 	m := arc.Manifest
-	info := &ImportInfo{Path: file, Manifest: m, Plain: !config.HasLocalDir(m.Host, m.Session)}
+	info := &ImportInfo{Path: file, Manifest: m, Plain: importPlain(m)}
+	info.SSH = m.Session.IsSSH()
 	for _, h := range a.sessions.Config().Hosts {
 		if h.Name == m.Host.Name {
 			info.HostExists = true
@@ -477,6 +483,15 @@ func (a *App) importInfo(file string) (*ImportInfo, error) {
 		info.NotImported = append(info.NotImported, "trusted_git")
 	}
 	return info, nil
+}
+
+// importPlain: the archive's session has no directory to choose (a plain
+// login, or an ssh session without a local folder).
+func importPlain(m sessionarchive.Manifest) bool {
+	if m.Session.IsSSH() {
+		return m.Session.LocalPath == ""
+	}
+	return !config.HasLocalDir(m.Host, m.Session)
 }
 
 // ImportRequest is the import dialog's answer.
@@ -504,7 +519,8 @@ func (a *App) ImportSession(req ImportRequest) (ImportResult, error) {
 	}
 	m := arc.Manifest
 	cfg := a.sessions.Config()
-	plain := !config.HasLocalDir(m.Host, m.Session)
+	plain := importPlain(m)
+	ssh := m.Session.IsSSH()
 	local := filepath.Clean(session.ExpandHome(strings.TrimSpace(req.LocalPath)))
 	if !plain && !filepath.IsAbs(local) {
 		return ImportResult{}, errors.New("choose the session's directory (a full path)")
@@ -528,7 +544,7 @@ func (a *App) ImportSession(req ImportRequest) (ImportResult, error) {
 		return ImportResult{}, err
 	}
 	addedHost := ""
-	if req.AddHost {
+	if req.AddHost && !ssh {
 		h := m.Host
 		h.Name = strings.TrimSpace(req.Host)
 		if err := a.sessions.SaveHost("", h); err != nil {
@@ -557,6 +573,11 @@ func (a *App) ImportSession(req ImportRequest) (ImportResult, error) {
 	// What the archive's session was, whatever the chosen host's default.
 	hasDir := !plain
 	in.LocalDir = &hasDir
+	if ssh { // an ssh session stays one: its own target, no host
+		in = session.NewSession{Kind: config.KindSSH, Machine: src.Machine, Login: src.Login, Port: src.Port,
+			LocalPath: local, Name: in.Name, Description: src.Description, ColorMode: src.ColorMode,
+			RemoteDir: src.RemoteDir, Tags: src.Tags, Tmux: src.Tmux}
+	}
 	if in.Name == "" {
 		in.Name = src.Name
 	}

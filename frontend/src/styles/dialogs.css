@@ -36,6 +36,15 @@ dialog .pair {
     gap: 10px;
 }
 
+/* Machine, login and port of an ssh session (SPEC F2d). */
+#dlg-session .ssh-target {
+    display: grid;
+    grid-template-columns: 2fr 1fr 6em;
+    gap: 10px;
+}
+
+#dlg-session .ssh-target[hidden] { display: none; }
+
 dialog label.check {
     display: flex;
     gap: 8px;

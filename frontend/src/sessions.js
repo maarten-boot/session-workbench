@@ -12,6 +12,7 @@ import {
 } from '../wailsjs/go/main/App';
 import {confirmDialog, overLimitOk, runDialog} from './dialogs';
 import {getFromAgent, savedWhen} from './sync';
+import {sshLabel} from './menus';
 import {app} from './main';
 
 // folderDialog adds a folder (in parent, '' = the top) or renames oldName
@@ -225,7 +226,7 @@ async function resumeClaude(s) {
 // setSessionActive activates or deactivates a session; activating asks
 // first when that goes over the limit on active sessions (SPEC F19).
 async function setSessionActive(s, active) {
-    if (active && !await overLimitOk('activate', s.data.name)) return;
+    if (active && s.data.kind !== 'ssh' && !await overLimitOk('activate', s.data.name)) return; // ssh: not counted (F2d)
     try {
         await SetSessionActive(s.id, active);
     } catch (err) {
@@ -383,7 +384,6 @@ async function exportDialog(s) {
 async function importDialog() {
     const dlg = $('#dlg-import');
     if (dlg.open) return;
-    if (!await overLimitOk('import')) return;
     let info;
     try {
         info = await ImportOpen();
@@ -391,6 +391,7 @@ async function importDialog() {
         return confirmDialog({title: 'Import session', text: err?.message ?? String(err), ok: null});
     }
     if (!info) return;
+    if (!info.ssh && !await overLimitOk('import')) return; // ssh sessions do not count (SPEC F2d)
     const m = info.manifest;
     const f = dlg.querySelector('form').elements;
     const when = m.exported ? new Date(m.exported).toLocaleString() : '';
@@ -407,8 +408,13 @@ async function importDialog() {
     f.dir.value = m.session.local_path ?? '';
     f.name.value = m.session.name;
     f.dir.closest('label').hidden = info.plain; // a plain login has no directory
+    f.host.closest('label').hidden = info.ssh; // an ssh session has no agent host (SPEC F2d)
     const hasProject = (m.parts ?? []).includes('project');
-    dlg.querySelector('.import-dir-hint').textContent = info.plain
+    dlg.querySelector('.import-dir-hint').textContent = info.ssh && info.plain
+        ? `An ssh session to ${sshLabel(m.session)}: no agent host, no local folder; its shell starts in ${m.session.remote_dir || 'the home folder'}.`
+        : info.ssh ? `An ssh session to ${sshLabel(m.session)} (no agent host), with this local folder. ` +
+            (hasProject ? 'The project files are unpacked here: the directory must be empty or new.' : '')
+        : info.plain
         ? `A plain ssh login: no directory; its shell starts in ${m.session.remote_dir || 'the home folder'}.`
         : hasProject
         ? 'The project files are unpacked here: the directory must be empty or new.'

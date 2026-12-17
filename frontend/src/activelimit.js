@@ -3,9 +3,10 @@
 // marked inactive); going over it is allowed, with a warning dialog first and
 // a mark in the top bar while it lasts.
 
-// activeCount counts the sessions not marked inactive.
+// activeCount counts the sessions not marked inactive; ssh sessions (SPEC
+// F2d) do not count.
 export function activeCount(sessions) {
-    return (sessions ?? []).filter(s => !s.inactive).length;
+    return (sessions ?? []).filter(s => !s.inactive && s.kind !== 'ssh').length;
 }
 
 // activeLimit is the limit set (0: none; a value that cannot be one is none).

@@ -98,8 +98,8 @@ func (a *App) costRound(ctx context.Context) {
 			continue
 		}
 		r, err := a.sessions.Resolve(s.ID)
-		if err != nil || r.Host.SSHTarget == "" {
-			continue
+		if err != nil || r.Host.SSHTarget == "" || r.IsSSH() {
+			continue // an ssh session runs no claude: no cost (SPEC F2d)
 		}
 		if r.Host.Kind == session.HostContainer && a.containerState(s.ID) != "running" {
 			continue

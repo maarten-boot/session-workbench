@@ -48,7 +48,7 @@ APP=$!
 wait_window
 sleep 3; xdotool windowactivate --sync $W 2>/dev/null
 shot 1-start
-click 221 17; menu n                           # "+" -> New folder…
+click 221 17; menu n n                         # "+" -> New folder… (past New SSH session…)
 xdotool type --delay 20 "Clients"; k Return; sleep 0.8
 shot 2-new-folder
 click 120 119 3; menu m m m                    # loose (under Hosts): Move to folder…

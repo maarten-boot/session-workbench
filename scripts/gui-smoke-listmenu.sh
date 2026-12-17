@@ -40,22 +40,22 @@ xdotool type --delay 10 'echo hi'; sleep 1.5
 shot 2-prompts
 expect "typed on the Prompts page" $'# Prompts\n\n## Hi\necho hi' "$(cat $OUT/notes/_app/Prompts.md 2>&1)"
 
-# With the page open: "n n" is Notes for all sessions (after New session,
+# With the page open: "n n n" is Notes for all sessions (after New session, New SSH session,
 # New folder), on its Home page.
-click 100 500 3; menu n n
+click 100 500 3; menu n n n
 sleep 1
 xdotool type --delay 10 'home-note'; sleep 1.5
 shot 3-home
 expect "Notes for all sessions opens Home" "home-note" "$(cat $OUT/notes/_app/Home.md 2>&1)"
 k Escape
 
-# "n": New folder… (the first item, New session…, has the focus).
-click 100 500 3; menu n
+# "n n": New folder… (the first item, New session…, has the focus; then New SSH session…).
+click 100 500 3; menu n n
 xdotool type --delay 10 'Work'; k Return; sleep 1
 check "New folder… from the list menu" grep -q '"Work"' $CFG
 
 # Between the hosts and folders too: the empty folder's line.
-click 100 224 3; shot 4-folder-line; menu n   # ("Empty — drag sessions here" under Groups → Work)
+click 100 224 3; shot 4-folder-line; menu n n # ("Empty — drag sessions here" under Groups → Work)
 xdotool type --delay 10 'Private'; k Return; sleep 1
 check "the list menu on an empty folder's line" grep -q '"Private"' $CFG
 

@@ -208,9 +208,20 @@ button.link:hover {
 .session .sub {
     color: var(--muted);
     font-size: 0.846rem;
+    display: flex;
+    gap: 0.3em;
+    white-space: nowrap;
+}
+
+/* The session's kind (claude:, ssh:, SPEC F2d): always shown. */
+.session .sub .kind {
+    flex: none;
+}
+
+.session .sub .path {
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
     direction: rtl; /* keep the end of long paths visible */
     text-align: left;
 }

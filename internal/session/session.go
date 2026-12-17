@@ -70,6 +70,14 @@ type View struct {
 	// Hosts: the other agent hosts it has worked on, the most recent first.
 	Hosts []string `json:"hosts"`
 	Error string   `json:"error"` // why the Remote tab cannot work, if it cannot
+	// Kind is "" or "ssh" (SPEC F2d): then Host is its sidebar group
+	// ("ssh: <machine>"), Machine, Login and Port its ssh target and
+	// Target that target as ssh gets it.
+	Kind    string `json:"kind"`
+	Machine string `json:"machine"`
+	Login   string `json:"login"`
+	Port    int    `json:"port"`
+	Target  string `json:"target"`
 }
 
 // State is everything the frontend needs to render.
@@ -104,6 +112,10 @@ type Resolved struct {
 // ErrNoLocalDir: a plain login session has no local directory.
 var ErrNoLocalDir = errors.New("this session is a plain login: it has no local directory")
 
+// ErrSSH: what an ssh session (SPEC F2d) does not have: an agent host,
+// a path mapping, claude.
+var ErrSSH = errors.New("this is an ssh session: no agent host, no path mapping between the two sides")
+
 // ErrInactive: the session is deactivated; nothing connects until it is
 // activated again.
 var ErrInactive = errors.New("this session is inactive (session menu → Activate session)")
@@ -118,9 +130,12 @@ func (r Resolved) Dir() (string, error) {
 }
 
 // LogPath is the path recordings and the Q&A log are kept under (with the
-// host's name, see reclog.Dir): the local directory, or logins/<id> for a
-// plain login.
+// host's name, see reclog.Dir): the local directory, logins/<id> for a
+// plain login, ssh/<id> for an ssh session (under its group's name).
 func (r Resolved) LogPath() string {
+	if r.IsSSH() {
+		return "ssh/" + r.ID
+	}
 	if r.Plain {
 		return "logins/" + r.ID
 	}
@@ -143,6 +158,12 @@ type NewSession struct {
 	RemoteDir string `json:"remote_dir"`
 	// Tmux: null follows the host's tmux.
 	Tmux *bool `json:"tmux"`
+	// Kind "ssh": an ssh session to Machine (SPEC F2d); Host is ignored,
+	// LocalPath optional, RemoteDir where the shell starts.
+	Kind    string `json:"kind"`
+	Machine string `json:"machine"`
+	Login   string `json:"login"`
+	Port    int    `json:"port"`
 }
 
 // Edit is the input for Update.
@@ -170,8 +191,13 @@ type Edit struct {
 	// RemoteDir: a plain login's start folder; null (left out) keeps it.
 	RemoteDir *string `json:"remote_dir"`
 	// Tmux: "host" follows the host, "yes" / "no" override it; "" (left
-	// out) keeps it.
+	// out) keeps it. For an ssh session "host" is no (keep it running).
 	Tmux string `json:"tmux"`
+	// Machine, Login, Port: an ssh session's target; null (left out)
+	// keeps them.
+	Machine *string `json:"machine"`
+	Login   *string `json:"login"`
+	Port    *int    `json:"port"`
 }
 
 // Preview is what Create would produce, for live feedback in the dialog.
@@ -250,29 +276,41 @@ func (m *Manager) State() State {
 	}
 	s.Problems = Problems(m.cfg)
 	for _, se := range m.cfg.Sessions {
-		v := View{ID: se.ID, Name: se.Name, Description: se.Description, Host: se.Host, LocalPath: se.LocalPath, StartMode: se.StartMode,
-			ColorMode: se.ColorMode, Group: se.Group, Tags: se.Tags, TrustedGit: se.TrustedGit, TmuxName: remote.TmuxName(se.ID), Record: se.Record,
-			History: se.History, IdleStop: se.IdleStop, Commands: se.Commands, OwnClaudeVolume: se.OwnClaudeVolume, RemoteDir: se.RemoteDir,
-			Inactive: se.Inactive, Disconnected: se.Disconnected, Hosts: se.Hosts}
-		v.TmuxOwn = se.Tmux
-		if h, ok := findHost(m.cfg, se.Host); ok {
-			v.Plain = !config.HasLocalDir(h, se)
-			v.Tmux = config.UsesTmux(h, se)
-		}
-		if r, err := resolve(m.cfg, se); err != nil {
-			v.Error = err.Error()
-		} else {
-			v.RemotePath = r.RemotePath
-			v.Claude = r.Tmux && idle.Runs(r.StartCommand)
-			v.Files = viewFiles(r.Host)
-			if r.Plain {
-				v.Files = FilesLogin
-			}
-		}
-		s.Sessions = append(s.Sessions, v)
+		s.Sessions = append(s.Sessions, viewOf(m.cfg, se))
 	}
 	return s
 }
+
+// viewOf is a session as the frontend gets it.
+func viewOf(c *config.Config, se config.Session) View {
+	v := View{ID: se.ID, Name: se.Name, Description: se.Description, Host: se.Host, LocalPath: se.LocalPath, StartMode: se.StartMode,
+		ColorMode: se.ColorMode, Group: se.Group, Tags: se.Tags, TrustedGit: se.TrustedGit, TmuxName: remote.TmuxName(se.ID), Record: se.Record,
+		History: se.History, IdleStop: se.IdleStop, Commands: se.Commands, OwnClaudeVolume: se.OwnClaudeVolume, RemoteDir: se.RemoteDir,
+		Inactive: se.Inactive, Disconnected: se.Disconnected, Hosts: se.Hosts}
+	v.TmuxOwn = se.Tmux
+	if se.IsSSH() {
+		v.Kind, v.Machine, v.Login, v.Port = config.KindSSH, se.Machine, se.Login, se.Port
+		v.Host, v.Target, v.Tmux, v.Hosts = se.SSHGroup(), se.SSHTarget(), sshKeeps(se), nil
+	} else if h, ok := findHost(c, se.Host); ok {
+		v.Plain = !config.HasLocalDir(h, se)
+		v.Tmux = config.UsesTmux(h, se)
+	}
+	if r, err := resolve(c, se); err != nil {
+		v.Error = err.Error()
+	} else {
+		v.RemotePath = r.RemotePath
+		v.Claude = r.Tmux && idle.Runs(r.StartCommand)
+		v.Files = viewFiles(r.Host)
+		if r.Plain {
+			v.Files = FilesLogin
+		}
+	}
+	return v
+}
+
+// sshKeeps: an ssh session keeps its shell running (tmux, else screen);
+// default no.
+func sshKeeps(s config.Session) bool { return s.Tmux != nil && *s.Tmux }
 
 // Resolve returns the session with its host and remote path.
 func (m *Manager) Resolve(id string) (Resolved, error) {
@@ -292,6 +330,9 @@ const (
 	FilesSSHFS  = "sshfs"
 	// FilesLogin is shown for a plain login session: no files at all.
 	FilesLogin = "login"
+	// FilesSSH is shown for an ssh session (SPEC F2d): its local folder
+	// only, no mapping to the other side.
+	FilesSSH = "ssh"
 )
 
 // viewFiles is the file mode the frontend shows: FilesMode, or
@@ -299,6 +340,9 @@ const (
 func viewFiles(h config.Host) string {
 	if h.Kind == HostContainer {
 		return HostContainer
+	}
+	if h.Kind == config.KindSSH {
+		return FilesSSH
 	}
 	return FilesMode(h)
 }
@@ -321,6 +365,12 @@ func resolve(c *config.Config, s config.Session) (Resolved, error) {
 	}
 	if n := countID(c, s.ID); n > 1 {
 		return r, fmt.Errorf("session id %q is used by %d sessions in the config; give each its own", s.ID, n)
+	}
+	if s.IsSSH() {
+		return resolveSSH(r, s)
+	}
+	if s.Kind != "" {
+		return r, fmt.Errorf("unknown session kind %q (only %q)", s.Kind, config.KindSSH)
 	}
 	h, ok := findHost(c, s.Host)
 	if !ok {
@@ -371,6 +421,43 @@ func resolve(c *config.Config, s config.Session) (Resolved, error) {
 	}
 	r.RemotePath = rp
 	return r, nil
+}
+
+// resolveSSH resolves an ssh session (SPEC F2d): a host made from the
+// session (its group name, kind ssh, its target), no start command, the
+// shell in remote_dir or home; the local folder is optional and not mapped.
+func resolveSSH(r Resolved, s config.Session) (Resolved, error) {
+	r.Host = config.Host{Name: s.SSHGroup(), Kind: config.KindSSH, SSHTarget: s.SSHTarget()}
+	r.Tmux = sshKeeps(s)
+	if err := ValidSSHTarget(s.Machine, s.Login, s.Port); err != nil {
+		return r, err
+	}
+	r.RemotePath = s.RemoteDir
+	if r.RemotePath == "" {
+		r.RemotePath = "~"
+	}
+	if err := remote.CheckRemotePath(r.RemotePath); err != nil {
+		return r, fmt.Errorf("remote_dir %q must be absolute or start with ~/", s.RemoteDir)
+	}
+	if s.LocalPath != "" && !filepath.IsAbs(r.LocalPath) {
+		return r, fmt.Errorf("local_path %q is not an absolute path", s.LocalPath)
+	}
+	return r, nil
+}
+
+// ValidSSHTarget checks an ssh session's machine, login and port.
+func ValidSSHTarget(machine, login string, port int) error {
+	switch {
+	case machine == "":
+		return errors.New("an ssh session needs a machine (a name, address or ~/.ssh/config alias)")
+	case strings.HasPrefix(machine, "-") || strings.ContainsAny(machine, "@/ \t\r\n\x00"):
+		return fmt.Errorf("invalid machine %q (no spaces, @ or /, not starting with -)", machine)
+	case strings.HasPrefix(login, "-") || strings.ContainsAny(login, "@:/ \t\r\n\x00"):
+		return fmt.Errorf("invalid login %q (no spaces, @, : or /, not starting with -)", login)
+	case port < 0 || port > 65535:
+		return fmt.Errorf("invalid port %d (1 to 65535, or empty)", port)
+	}
+	return nil
 }
 
 // invalidHostError is resolve's error for a configured host that breaks
@@ -485,8 +572,8 @@ func Problems(c *config.Config) []string {
 			}
 		}
 		k := dirHost{filepath.Clean(ExpandHome(s.LocalPath)), s.Host}
-		if s.LocalPath == "" {
-			continue // a plain login: no directory to share
+		if s.LocalPath == "" || s.IsSSH() {
+			continue // a plain login: no directory to share; an ssh session: not mapped
 		}
 		if seenDir[k] {
 			out = append(out, fmt.Sprintf("session %q: %s already has a session on host %q", label, s.LocalPath, s.Host))
@@ -554,8 +641,7 @@ func (m *Manager) Create(in NewSession) (View, error) {
 	if err != nil {
 		return View{}, err
 	}
-	r, err := resolve(m.cfg, s)
-	if err != nil {
+	if _, err := resolve(m.cfg, s); err != nil {
 		return View{}, err
 	}
 	if err := m.update(func(c *config.Config) error {
@@ -564,17 +650,16 @@ func (m *Manager) Create(in NewSession) (View, error) {
 	}); err != nil {
 		return View{}, err
 	}
-	v := View{ID: s.ID, Name: s.Name, Description: s.Description, Host: s.Host, LocalPath: s.LocalPath, StartMode: s.StartMode,
-		ColorMode: s.ColorMode, Group: s.Group, Tags: s.Tags, Files: viewFiles(r.Host), RemotePath: r.RemotePath,
-		TmuxName: remote.TmuxName(s.ID), Plain: r.Plain, RemoteDir: s.RemoteDir, Tmux: r.Tmux, TmuxOwn: s.Tmux,
-		Claude: r.Tmux && idle.Runs(r.StartCommand)}
-	if r.Plain {
-		v.Files = FilesLogin
-	}
-	return v, nil
+	return viewOf(m.cfg, s), nil
 }
 
 func (m *Manager) newSession(in NewSession) (config.Session, error) {
+	if in.Kind == config.KindSSH {
+		return m.newSSH(in)
+	}
+	if in.Kind != "" {
+		return config.Session{}, fmt.Errorf("unknown session kind %q", in.Kind)
+	}
 	s := config.Session{Host: in.Host, Name: strings.TrimSpace(in.Name), StartMode: in.StartMode,
 		ColorMode: in.ColorMode, Group: in.Group}
 	if s.StartMode == "" {
@@ -674,6 +759,62 @@ func (m *Manager) newLogin(s config.Session, h config.Host, in NewSession) (conf
 	}
 	if _, ok := config.FindStartCommand(m.cfg.UI, s.StartMode); !ok {
 		return s, fmt.Errorf("unknown start mode %q", s.StartMode)
+	}
+	if err := validColorMode(s.ColorMode); err != nil {
+		return s, err
+	}
+	if s.Group != "" && !slices.Contains(m.cfg.Groups, s.Group) {
+		return s, fmt.Errorf("folder %q does not exist", s.Group)
+	}
+	s.ID = m.newID()
+	return s, nil
+}
+
+// newSSH makes an ssh session (SPEC F2d): machine, login and port; the
+// shell starts in RemoteDir or home; an optional local folder (which must
+// exist); keep it running only when asked. The name defaults to the
+// machine's ("web01 2", … for more).
+func (m *Manager) newSSH(in NewSession) (config.Session, error) {
+	s := config.Session{Kind: config.KindSSH, Name: strings.TrimSpace(in.Name), ColorMode: in.ColorMode, Group: in.Group,
+		Machine: strings.TrimSpace(in.Machine), Login: strings.TrimSpace(in.Login), Port: in.Port,
+		RemoteDir: strings.TrimSpace(in.RemoteDir)}
+	if err := ValidSSHTarget(s.Machine, s.Login, s.Port); err != nil {
+		return s, err
+	}
+	if in.Tmux != nil && *in.Tmux {
+		v := true
+		s.Tmux = &v
+	}
+	if s.RemoteDir != "" {
+		if err := remote.CheckRemotePath(s.RemoteDir); err != nil {
+			return s, fmt.Errorf("the remote folder must be absolute or start with ~/ (empty: the home folder)")
+		}
+	}
+	if p := strings.TrimSpace(in.LocalPath); p != "" {
+		p = ExpandHome(p)
+		if !filepath.IsAbs(p) {
+			return s, fmt.Errorf("%q is not an absolute path", p)
+		}
+		s.LocalPath = filepath.Clean(p)
+		if fi, err := os.Stat(s.LocalPath); err != nil {
+			return s, fmt.Errorf("%s: %w", s.LocalPath, errors.Unwrap(err))
+		} else if !fi.IsDir() {
+			return s, fmt.Errorf("%s is not a directory", s.LocalPath)
+		}
+	}
+	if s.Name == "" {
+		s.Name = s.Machine
+		for n := 2; slices.ContainsFunc(m.cfg.Sessions, func(o config.Session) bool { return o.Name == s.Name }); n++ {
+			s.Name = fmt.Sprintf("%s %d", s.Machine, n)
+		}
+	}
+	d, err := tidyDescription(in.Description)
+	if err != nil {
+		return s, err
+	}
+	s.Description = d
+	if s.Tags, err = TidyTags(in.Tags); err != nil {
+		return s, err
 	}
 	if err := validColorMode(s.ColorMode); err != nil {
 		return s, err
@@ -876,6 +1017,22 @@ func (m *Manager) Update(id string, e Edit) error {
 		default:
 			return fmt.Errorf(`tmux must be "host", "yes" or "no", not %q`, e.Tmux)
 		}
+		if se := &c.Sessions[i]; se.IsSSH() && (e.Machine != nil || e.Login != nil || e.Port != nil) {
+			mc, lg, pt := se.Machine, se.Login, se.Port
+			if e.Machine != nil {
+				mc = strings.TrimSpace(*e.Machine)
+			}
+			if e.Login != nil {
+				lg = strings.TrimSpace(*e.Login)
+			}
+			if e.Port != nil {
+				pt = *e.Port
+			}
+			if err := ValidSSHTarget(mc, lg, pt); err != nil {
+				return err
+			}
+			se.Machine, se.Login, se.Port = mc, lg, pt
+		}
 		if e.RemoteDir != nil { // left out: unchanged
 			d := strings.TrimSpace(*e.RemoteDir)
 			if d != "" {
@@ -945,6 +1102,8 @@ func (m *Manager) TrustGit(id, fingerprint string) error {
 // host or a plain-login one.
 func CanSwitch(h config.Host, s config.Session) string {
 	switch {
+	case s.IsSSH():
+		return "an ssh session has no agent host"
 	case h.Kind == HostContainer:
 		return "a container host keeps Claude Code's data in a volume on this computer"
 	case !config.HasLocalDir(h, s):
@@ -1356,6 +1515,9 @@ const HostContainer = "container"
 func validHost(h config.Host) error {
 	if h.Name == "" {
 		return errors.New("host name cannot be empty")
+	}
+	if strings.HasPrefix(strings.ToLower(h.Name), strings.TrimSpace(config.SSHGroupPrefix)) {
+		return errors.New("a host's name cannot start with ssh: (the sidebar's heading for ssh sessions)")
 	}
 	switch h.Kind {
 	case "":

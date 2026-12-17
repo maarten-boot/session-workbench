@@ -505,8 +505,8 @@ func (a *App) WebInfo(id string) (WebInfo, error) {
 	if w.Custom == nil {
 		w.Custom = []config.Link{}
 	}
-	if r.Plain {
-		return w, nil // a plain login: only its own links (no repository here)
+	if r.Plain || r.IsSSH() {
+		return w, nil // a plain login: only its own links (no repository here); an ssh session has no Web tab
 	}
 	if repo, ok := forge.Parse(gitstatus.RemoteURL(ctx, r.LocalPath)); ok {
 		w.Repo = &repo
@@ -946,7 +946,7 @@ func (a *App) ItemPaths(id, rel string) (Paths, error) {
 		return Paths{}, err
 	}
 	p := Paths{Local: local}
-	if r.RemotePath != "" {
+	if r.RemotePath != "" && !r.IsSSH() { // an ssh session's folders are not mapped
 		p.Remote = path.Join(r.RemotePath, path.Clean("/"+rel))
 	}
 	return p, nil
@@ -966,6 +966,10 @@ func (a *App) StartLocal(id string, cols, rows int) (string, error) {
 	if r.Inactive {
 		return "", session.ErrInactive
 	}
+	dir := r.LocalPath
+	if r.IsSSH() && dir == "" {
+		dir, _ = os.UserHomeDir() // an ssh session without a local folder (SPEC F2d)
+	}
 	cfg := a.sessions.Config()
 	sh, args := terminal.DefaultShell()
 	if cfg.Local.Shell != "" {
@@ -978,7 +982,7 @@ func (a *App) StartLocal(id string, cols, rows int) (string, error) {
 	for k, v := range r.Env { // the session's own env wins
 		env = append(env, k+"="+v)
 	}
-	tid, err := a.terms.Start(terminal.Spec{Command: sh, Args: args, Dir: r.LocalPath, Env: env, Cols: cols, Rows: rows})
+	tid, err := a.terms.Start(terminal.Spec{Command: sh, Args: args, Dir: dir, Env: env, Cols: cols, Rows: rows})
 	if err == nil && r.LocalInit != "" {
 		// The pty buffers this until the shell reads its first line.
 		a.terms.Write(tid, []byte(r.LocalInit+"\r"))
@@ -1054,6 +1058,12 @@ func (a *App) StartRemote(id string, cols, rows int) (string, error) {
 	attach := remote.AttachArgs
 	if !r.Tmux {
 		attach = remote.PlainArgs
+	}
+	if r.IsSSH() && r.Tmux {
+		// An ssh session that keeps running: tmux, else screen (SPEC F2d).
+		attach = func(target, id, dir, _ string, hist bool) ([]string, error) {
+			return remote.KeepArgs(target, id, dir, hist)
+		}
 	}
 	args, err := attach(r.Host.SSHTarget, r.ID, r.RemotePath, r.StartCommand,
 		session.PrivateHistory(r.Session, a.sessions.Config().UI))
@@ -1151,7 +1161,11 @@ func (a *App) KillRemote(id string) error {
 	if !r.Tmux {
 		return nil // no tmux: nothing keeps running after the connection
 	}
-	args, err := remote.KillArgs(r.Host.SSHTarget, r.ID)
+	kill := remote.KillArgs
+	if r.IsSSH() {
+		kill = remote.KeepKillArgs // tmux or screen
+	}
+	args, err := kill(r.Host.SSHTarget, r.ID)
 	if err != nil {
 		return err
 	}

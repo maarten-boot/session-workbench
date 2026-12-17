@@ -23,12 +23,21 @@ import {app, keyHint} from './main';
 // that its sessions run in containers here.
 const hostWhere = h => h.kind === 'container' ? 'containers on this computer' : h.ssh_target;
 
+// sshLabel is an ssh session's target as people write it:
+// [login@]machine[:port] (SPEC F2d).
+const sshLabel = d => `${d.login ? d.login + '@' : ''}${d.machine}${d.port > 0 ? ':' + d.port : ''}`;
+
 // FILE_MODES names a host's file access mode (docs/CONNECTIVITY.md).
-// where is a session's place for the list: its local directory, or for a
-// plain login the folder it starts in on the host.
-const where = d => d.plain ? `ssh login: ${d.remote_dir || '~'}` : d.local_path;
+// where is a session's place for the list, after what kind it is (SPEC
+// F2d): "ssh: <target>" for an ssh session; for a session on an agent host
+// "claude: " and its local directory, or for a plain login the folder it
+// starts in on the host.
+const kindLabel = d => d.kind === 'ssh' ? 'ssh:' : 'claude:';
+const place = d => d.kind === 'ssh' ? sshLabel(d) : d.plain ? `ssh login: ${d.remote_dir || '~'}` : d.local_path;
+const where = d => `${kindLabel(d)} ${place(d)}`;
 
 const FILE_MODES = {
+    ssh: ['its local folder only (an ssh session)', 'An ssh session: the local folder, if it has one, is not shared with the machine.'],
     login: ['none (a plain ssh login)', 'No local directory: the shell starts in the login\'s home or the remote folder set in Edit….'],
     container: ['mounted in its container', 'The session directory is mounted at the same path in the session\'s own container.'],
     shared: ['shared folder', 'The agent host sees this directory through a shared file system (NFS, SMB, VM share).'],
@@ -72,7 +81,7 @@ function sessionMenu(s, x, y) {
         },
         {label: 'Open recordings folder', action: () => OpenLogFolder(s.id).catch(err => toast(err?.message ?? String(err), true))},
         {label: 'Export…', action: () => exportDialog(s)},
-        ...(s.data.plain ? [] : [
+        ...(s.data.plain || s.data.kind === 'ssh' ? [] : [
             ...(s.data.files === 'container' || s.data.inactive ? [] : [{label: 'Switch host…', action: () => switchDialog(s)}]),
             {label: 'Requirements…', action: () => requirementsDialog(s)},
         ]),
@@ -151,6 +160,7 @@ function folderMovePicker(f, x, y) {
 
 const newItems = () => [
     {label: `New session…   ${keyHint('new_session')}`, action: () => sessionDialog()},
+    {label: 'New SSH session…', action: () => sessionDialog(null, 'ssh: ')},
     {label: 'New folder…', action: () => folderDialog()},
     {label: 'Add host…', action: () => hostDialog()},
     {label: 'Import session…', action: () => importDialog()},
@@ -216,6 +226,11 @@ async function restoreBackup(h) {
 const backsUp = h => h?.backup ?? (h?.local_dir !== false);
 
 function hostMenu(g, x, y) {
+    if (!g.host && g.name.startsWith('ssh: ')) {
+        // The heading of an ssh session's machine (SPEC F2d): no host to manage.
+        showMenu(x, y, [{label: 'New SSH session to this machine…', action: () => sessionDialog(null, g.name, g.group)}]);
+        return;
+    }
     const st = app.backups?.[g.name];
     const backedUp = !!when(st?.last_ok);
     // A container host's ~/.claude is a volume, kept across rebuilds; a host
@@ -234,4 +249,4 @@ function hostMenu(g, x, y) {
     ]);
 }
 
-export {backsUp, backupText, folderChoices, folderMenu, hostMenu, hostWhere, listMenu, newMenu, sessionMenu, where};
+export {backsUp, backupText, folderChoices, folderMenu, hostMenu, hostWhere, kindLabel, listMenu, newMenu, place, sessionMenu, sshLabel, where};

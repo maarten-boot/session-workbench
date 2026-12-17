@@ -156,6 +156,9 @@ func (a *App) requirementsPath(id string) (string, error) {
 	if r.ID == "" {
 		return "", err
 	}
+	if r.IsSSH() {
+		return "", session.ErrSSH
+	}
 	if r.Plain || r.LocalPath == "" {
 		return "", session.ErrNoLocalDir
 	}

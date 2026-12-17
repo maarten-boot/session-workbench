@@ -14,9 +14,9 @@ read its security section if the agent host can write to your repositories.
 New here? **[docs/TUTORIAL.md](docs/TUTORIAL.md)** takes you from the download to your first
 claude session, with screenshots (`make tutorial-pdf` makes a PDF of it).
 
-Status: v1.2.7: sessions with Local, Files (sizes, dates, sort by name or date), Remote,
+Status: v1.3.0 (in progress): sessions with Local, Files (sizes, dates, sort by name or date), Remote,
 Notes (page trees with formatting, lists and check lists, spelling, D2 diagrams), Web and Q&A tabs, what changed per release (What's new), Remote tab recordings, session folders and tags,
-themes and color modes, quick switcher, a command menu and a prompts menu in the Local and Remote tabs, editable
+ssh sessions to machines without an agent host, themes and color modes, quick switcher, a command menu and a prompts menu in the Local and Remote tabs, editable
 start commands, private shell history per session, activity badges, desktop notifications,
 auto-reconnect, containers on this computer as agent hosts (Podman or Docker, a Dockerfile per session, services such as PostgreSQL next to it with Compose), live share and working copies for hosts without a shared file system (Get
 lists and takes over every agent branch; full save, take, send and restore, also without git),
@@ -157,6 +157,18 @@ Notes, Web and Q&A tabs; its shell starts in the login's home or in a *Remote fo
 (`/var/log`, `~/work`; changeable in *Edit…*), it is named after the host (`jump`, `jump 2`, …)
 and starts a shell rather than claude. In the config: `local_dir = false` on the host or the
 session, `remote_dir = "/var/log"` on the session, and no `local_path`.
+
+**SSH sessions.** For a machine of your own that runs no agent (a server to look after, a
+router, a build box), no agent host is needed: + → *New SSH session…* (or *Agent host: SSH: a
+machine* in New session) asks for the *Machine* (a name, address or `~/.ssh/config` alias),
+an optional *Login* and *Port*, the *Remote folder* the shell starts in and an optional *Local
+folder*. The session has the Local, Files (only with a local folder), Remote, Notes and Q&A tabs,
+no Web tab and no cost; the Local tab starts in the local folder or your home. *Keep it running
+on the machine: yes* keeps the shell in tmux, or GNU screen where there is no tmux; by default it
+ends with the connection. The sidebar groups them by machine under *ssh: web01*, and each
+session's second line says what it is: `ssh: admin@web01:2222`, or `claude: <directory>` for a
+session on an agent host. In the config: `kind = "ssh"`, `machine`, `login`, `port` on the
+session, no `host`.
 
 **Hosts without tmux.** Normally a session's Remote tab runs in tmux on the agent host, so
 claude keeps running when the connection drops. A host without tmux (VMware ESXi, appliances)
@@ -679,7 +691,7 @@ session there to see its host and folder. A `/` in a folder name makes subfolder
 **Tags.** Where a folder holds a session in one place, tags put it in several: give it tags in
 *Edit…* or New session (*Tags*, next to *Folder*, with commas between: `client-x, go, urgent`).
 Automatic tags come on top, in italics: the host, the folder and the state — *active* or
-*inactive*, *container*, *login* (a plain login), *stopped* (💤), *todo* (▲) and *warning*
+*inactive*, *container*, *login* (a plain login), *ssh* (an ssh session), *stopped* (💤), *todo* (▲) and *warning*
 (⚠), which follow the app as they change. **Filter by tag**, a heading above *Active* (closed
 at first), has a button per tag with how many sessions have it, in the rows *Your tags*,
 *Host and folder* and *State*; click one or more, and

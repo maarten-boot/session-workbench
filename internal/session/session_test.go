@@ -1440,3 +1440,107 @@ func TestSidebarColorsFollow(t *testing.T) {
 		t.Errorf("hosts %v, want %v", got.HostColors, want)
 	}
 }
+
+// TestSSHSession: an ssh session (SPEC F2d) needs no host: machine, login,
+// port and remote folder are its own; the local folder is optional and not
+// mapped; it keeps running only when asked; it cannot switch hosts.
+func TestSSHSession(t *testing.T) {
+	dir := t.TempDir()
+	m := Open(filepath.Join(dir, "config.toml"))
+	v, err := m.Create(NewSession{Kind: config.KindSSH, Machine: "web01", Login: "me", RemoteDir: "/var/log"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.Kind != "ssh" || v.Host != "ssh: web01" || v.Target != "me@web01" || v.Name != "web01" ||
+		v.Plain || v.Tmux || v.Claude || v.Files != FilesSSH || v.Error != "" {
+		t.Errorf("view: %+v", v)
+	}
+	r, err := m.Resolve(v.ID)
+	if err != nil || !r.IsSSH() || r.Host.SSHTarget != "me@web01" || r.RemotePath != "/var/log" ||
+		r.StartCommand != "" || r.LogPath() != "ssh/"+v.ID || r.Host.Name != "ssh: web01" {
+		t.Errorf("resolved %+v %v", r, err)
+	}
+	if _, err := r.Dir(); !errors.Is(err, ErrNoLocalDir) {
+		t.Errorf("Dir without a local folder: %v", err)
+	}
+	// A second one: a numbered name; a port; keep it running; a local folder.
+	yes := true
+	v2, err := m.Create(NewSession{Kind: config.KindSSH, Machine: "web01", Port: 2222, Tmux: &yes, LocalPath: dir})
+	if err != nil || v2.Name != "web01 2" || v2.Target != "ssh://web01:2222" || !v2.Tmux || v2.LocalPath != dir {
+		t.Fatalf("second: %+v %v", v2, err)
+	}
+	if r2, _ := m.Resolve(v2.ID); r2.RemotePath != "~" || r2.LocalPath != dir {
+		t.Errorf("second resolved: %+v", r2)
+	}
+	if d, err := func() (string, error) { r2, _ := m.Resolve(v2.ID); return r2.Dir() }(); err != nil || d != dir {
+		t.Errorf("Dir with a local folder: %q %v", d, err)
+	}
+	// Validation.
+	for _, in := range []NewSession{
+		{Kind: "ssh"},
+		{Kind: "ssh", Machine: "-oProxyCommand=x"},
+		{Kind: "ssh", Machine: "a b"},
+		{Kind: "ssh", Machine: "me@web01"},
+		{Kind: "ssh", Machine: "web01", Login: "a:b"},
+		{Kind: "ssh", Machine: "web01", Port: 70000},
+		{Kind: "ssh", Machine: "web01", RemoteDir: "rel"},
+		{Kind: "ssh", Machine: "web01", LocalPath: filepath.Join(dir, "missing")},
+		{Kind: "other", Machine: "web01"},
+	} {
+		if _, err := m.Create(in); err == nil {
+			t.Errorf("accepted %+v", in)
+		}
+	}
+	// Edit changes the target; a bad one is refused.
+	mc, lg, pt := "db01", "", 0
+	if err := m.Update(v.ID, Edit{Name: "db", Machine: &mc, Login: &lg, Port: &pt, Tmux: "yes"}); err != nil {
+		t.Fatal(err)
+	}
+	if r, _ := m.Resolve(v.ID); r.Host.SSHTarget != "db01" || !r.Tmux || r.Name != "db" {
+		t.Errorf("after edit: %+v", r)
+	}
+	bad := "-x"
+	if err := m.Update(v.ID, Edit{Name: "db", Machine: &bad}); err == nil {
+		t.Error("a bad machine was accepted")
+	}
+	// Saved without a host; no host problems; reloads the same.
+	m2 := Open(filepath.Join(dir, "config.toml"))
+	if p := m2.State().Problems; len(p) != 0 || m2.LoadError() != nil {
+		t.Errorf("problems: %q", p)
+	}
+	b, _ := os.ReadFile(filepath.Join(dir, "config.toml"))
+	if !strings.Contains(string(b), `kind = "ssh"`) || strings.Contains(string(b), `host = ""`) {
+		t.Errorf("config:\n%s", b)
+	}
+	// No switching hosts; a host cannot be named like the ssh heading.
+	if err := m.SaveHost("", config.Host{Name: "dev", SSHTarget: "dev"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.SetHost(v.ID, "dev"); err == nil {
+		t.Error("an ssh session switched hosts")
+	}
+	if err := m.SaveHost("", config.Host{Name: "ssh: dev", SSHTarget: "dev"}); err == nil {
+		t.Error("a host named ssh: … was accepted")
+	}
+	// Two ssh sessions may share a local folder (no mapping, no clash).
+	if _, err := m.Create(NewSession{Kind: config.KindSSH, Machine: "web02", LocalPath: dir}); err != nil {
+		t.Error(err)
+	}
+}
+
+func TestSSHTarget(t *testing.T) {
+	for _, c := range []struct {
+		s    config.Session
+		want string
+	}{
+		{config.Session{Machine: "web01"}, "web01"},
+		{config.Session{Machine: "web01", Login: "me"}, "me@web01"},
+		{config.Session{Machine: "web01", Port: 2222}, "ssh://web01:2222"},
+		{config.Session{Machine: "web01", Login: "me", Port: 22}, "ssh://me@web01:22"},
+		{config.Session{Machine: "::1", Login: "me", Port: 2222}, "ssh://me@[::1]:2222"},
+	} {
+		if got := c.s.SSHTarget(); got != c.want {
+			t.Errorf("%+v: %q, want %q", c.s, got, c.want)
+		}
+	}
+}

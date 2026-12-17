@@ -447,3 +447,119 @@ func TestPlainArgs(t *testing.T) {
 		t.Error("an option as target was accepted")
 	}
 }
+
+// keepRemote is fakeRemote with only the fake tools on PATH (no real tmux
+// or screen), the fake tmux removed unless tmux, and a fake screen when
+// screen.
+func keepRemote(t *testing.T, tmux, screen bool) (env []string, log string) {
+	t.Helper()
+	env, log = fakeRemote(t)
+	var bin string
+	for _, e := range env {
+		if strings.HasPrefix(e, "SHELL=") {
+			bin = filepath.Dir(strings.TrimPrefix(e, "SHELL="))
+		}
+	}
+	for i, e := range env {
+		if strings.HasPrefix(e, "PATH=") {
+			env[i] = "PATH=" + bin
+		}
+	}
+	if !tmux {
+		os.Remove(filepath.Join(bin, "tmux"))
+	}
+	if screen {
+		body := "#!/bin/sh\necho \"screen cwd=$(pwd)\" >>\"$LOG\"\nfor a in \"$@\"; do echo \"screen arg=$a\" >>\"$LOG\"; done\n" +
+			"shift 4; exec \"$@\"\n"
+		if err := os.WriteFile(filepath.Join(bin, "screen"), []byte(body), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return env, log
+}
+
+// TestKeepArgs: an ssh session that keeps running (SPEC F2d) uses tmux,
+// else screen, else a plain shell; the shell starts in the remote folder.
+func TestKeepArgs(t *testing.T) {
+	dir := t.TempDir()
+	t.Run("tmux", func(t *testing.T) {
+		env, log := keepRemote(t, true, true)
+		args, err := KeepArgs("web01", "s-1", dir, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := runRemote(t, env, args); err != nil {
+			t.Fatal(err)
+		}
+		got := readLog(t, log)
+		want := []string{"tmux cwd=" + dir, "tmux arg=new-session", "tmux arg=-A", "tmux arg=-s", "tmux arg=cw-s-1"}
+		if len(got) < len(want) || !slices.Equal(got[:len(want)], want) || got[len(got)-1] != "login-shell" {
+			t.Errorf("got %q", got)
+		}
+	})
+	t.Run("screen", func(t *testing.T) {
+		env, log := keepRemote(t, false, true)
+		args, _ := KeepArgs("web01", "s-1", dir, false)
+		if err := runRemote(t, env, args); err != nil {
+			t.Fatal(err)
+		}
+		got := readLog(t, log)
+		want := []string{"screen cwd=" + dir, "screen arg=-D", "screen arg=-R", "screen arg=-S", "screen arg=cw-s-1",
+			"screen arg=/bin/sh", "screen arg=-c", `screen arg=exec "$SHELL" -l`, "login-shell"}
+		if !slices.Equal(got, want) {
+			t.Errorf("got %q\nwant %q", got, want)
+		}
+	})
+	t.Run("neither", func(t *testing.T) {
+		env, log := keepRemote(t, false, false)
+		args, _ := KeepArgs("web01", "s-1", dir, false)
+		cmd := exec.Command("/bin/sh", "-c", args[len(args)-1])
+		cmd.Env, cmd.Dir = env, "/"
+		out, err := cmd.CombinedOutput()
+		if err != nil || !strings.Contains(string(out), NoMultiplexer) {
+			t.Errorf("%v: %s", err, out)
+		}
+		if got := readLog(t, log); !slices.Equal(got, []string{"login-shell"}) {
+			t.Errorf("got %q", got)
+		}
+	})
+	t.Run("missing dir", func(t *testing.T) {
+		env, _ := keepRemote(t, true, false)
+		args, _ := KeepArgs("web01", "s-1", filepath.Join(dir, "gone"), false)
+		err := runRemote(t, env, args)
+		var ee *exec.ExitError
+		if !errors.As(err, &ee) || ee.ExitCode() != ExitMissingDir {
+			t.Errorf("exit: %v", err)
+		}
+	})
+	if _, err := KeepArgs("-oProxyCommand=x", "s-1", "~", false); err == nil {
+		t.Error("an option as target was accepted")
+	}
+	if _, err := KeepArgs("web01", "s-1", "rel", false); err == nil {
+		t.Error("a relative folder was accepted")
+	}
+	if args, _ := KeepArgs("ssh://me@web01:2222", "s-1", "~", true); !strings.Contains(strings.Join(args, " "), "HISTFILE") ||
+		!slices.Contains(args, "ssh://me@web01:2222") {
+		t.Errorf("history / target: %q", args)
+	}
+}
+
+func TestKeepKillArgs(t *testing.T) {
+	env, log := keepRemote(t, true, true)
+	args, err := KeepKillArgs("web01", "s-1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := runRemote(t, env, args); err != nil {
+		t.Fatal(err)
+	}
+	got := strings.Join(readLog(t, log), "|")
+	if !strings.Contains(got, "tmux arg=kill-session|tmux arg=-t|tmux arg==cw-s-1") ||
+		!strings.Contains(got, "screen arg=-S|screen arg=cw-s-1|screen arg=-X|screen arg=quit") {
+		t.Errorf("got %s", got)
+	}
+	env, _ = keepRemote(t, false, false)
+	if err := runRemote(t, env, args); err != nil {
+		t.Errorf("without tmux and screen: %v", err)
+	}
+}

@@ -42,3 +42,9 @@ test('the top bar mark while over the limit', () => {
     assert.match(limitMark(list(4), ui).title, /more than your limit of 3/);
     assert.equal(limitMark(list(40), {}), null);
 });
+
+test('ssh sessions do not count (SPEC F2d)', () => {
+    const ssh = {kind: 'ssh'};
+    assert.equal(activeCount([{}, ssh, ssh, {inactive: true}]), 1);
+    assert.equal(addWarning([{}, ssh, ssh], {max_active_sessions: 2}, 'create'), null);
+});

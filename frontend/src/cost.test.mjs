@@ -117,3 +117,8 @@ test('a click on a column heading', () => {
     assert.deepEqual(nextCostSort({key: 'total', desc: true}, 'total'), {key: 'total', desc: false});
     assert.deepEqual(nextCostSort({key: 'host', desc: false}, 'nope'), {key: 'host', desc: false});
 });
+
+test('costRows leaves out ssh sessions (SPEC F2d)', () => {
+    const {rows} = costRows([{id: 'a', name: 'A', host: 'h'}, {id: 'b', name: 'B', host: 'ssh: web01', kind: 'ssh'}], null);
+    assert.deepEqual(rows.map(r => r.id), ['a']);
+});
