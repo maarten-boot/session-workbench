@@ -56,3 +56,8 @@
 - Releases v1.2.4–v1.2.6; artifacts from 2026-12-10 and 2026-12-16, none older than 14 days.
 - Reruns by the user: attempt 4 passed (macos-universal 22:16); release job published v1.2.7 (Latest).
 - Releases now v1.2.4–v1.2.7; no artifacts older than 14 days, so no cleanup per the rule.
+
+## CI of 1b666cf
+
+- Run 49920602602 (1b666cf, log only) passed on linux-amd64, windows-amd64 and macos-universal; release skipped;
+  logged here, committed with the next real change.

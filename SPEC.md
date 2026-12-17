@@ -1,6 +1,6 @@
 # Session Workbench — Specification
 
-Status: v1.51 (2026-12-16, app v1.2.7) — SPEC v1.0 was implemented in app v0.6.0. Since then: session folders (F5),
+Status: v1.52 (2026-12-17, app v1.2.7) — SPEC v1.0 was implemented in app v0.6.0. Since then: session folders (F5),
 narrow and resizable sidebar (F6), Claude backups (F7), one instance per config (F8), working
 copies and backups without rsync (F9), desktop notifications (F4), git status and the
 repository check in the Files tab (B5, B6), Notes and Web tabs (N1, W1), notes for all sessions
@@ -1312,6 +1312,14 @@ repository config and warns again whenever they change.
   refuses paths through linked parents; fetching back uses `transfer.fsckObjects`. Claude
   backups: rsync `--safe-links --no-devices --no-specials`, never `--delete`, nothing in a
   backup is run; scheduled ones time out after 30 minutes.
+- Dependency scans: a scanner (rl-secure, 2026-12) matches `github.com/u-root/u-root` v0.16.0 to
+  CVE-2020-7665 (zip), CVE-2020-7666 (cpio) and CVE-2020-7669 (tar), path traversal on archive extraction.
+  Not affected: u-root comes in only through go-pty (`ssh_unix.go`) for `pkg/termios`,
+  the only u-root package linked into the binary (`go version -m`, `strings`);
+  the archive packages are not built in, and OSV gives 0.9.0 (2020) as the fix (it lists none for 7666).
+  v0.16.0 is the newest u-root and go-pty v0.2.3 the newest go-pty; an upgrade would not clear the match.
+  Dropping u-root would mean creack/pty on Unix next to go-pty for ConPTY: not worth it for a false match.
+  Mark these as not affected in the scanner.
 
 ## 7. Open questions
 1. ~~Wails v2 vs v3~~ → v2 (decided; v2.17 since app v1.2.7).
