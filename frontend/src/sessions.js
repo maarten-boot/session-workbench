@@ -207,6 +207,11 @@ async function switchDialog(s) {
 // inactive, not a container session, not a plain login.
 const canChangeDir = d => !d.inactive && d.files !== 'container' && !d.plain;
 
+// canMoveClaudeHere: Claude's data can be looked for elsewhere on the
+// agent host and filed under the session's path, which stayed while the
+// share under it changed (SPEC F16a): a session on an agent host.
+const canMoveClaudeHere = d => canChangeDir(d) && d.kind !== 'ssh';
+
 // changeDirDialog gives the session another local directory (SPEC F16a);
 // it keeps its id, so notes, Q&A, cost and history stay. Then Claude's
 // data is offered to follow (moveClaudeDialog).
@@ -251,10 +256,13 @@ async function moveClaudeDialog(list) {
     dlg.querySelector('h2').textContent = list.length === 1 ? `Move Claude's data of “${list[0].data.name}”`
         : `Move Claude's data of ${list.length} sessions`;
     dlg.querySelector('.moveclaude-intro').textContent = 'Claude Code files conversations, memory, trust and allowed tools ' +
-        'under the project\'s path on the agent host. After a new path it starts empty there, until they are moved: files ' +
-        'the new path lacks or has older go there; nothing is deleted at the old path.';
+        'under the project\'s path on the agent host, with symbolic links resolved (an automounted share: /net/…). After a ' +
+        'new path or a new share under it, it starts empty there, until they are moved: files the new place lacks or has ' +
+        'older go there; nothing is deleted at the old place. Without a new path the old place is where the session\'s ' +
+        'claude wrote last, or the only folder named like the path.';
     dlg.querySelector('.moveclaude-list').replaceChildren(...list.map(x =>
-        el('li', {textContent: `${x.data.name} (${x.data.host}): ${x.data.old_remote_path} → ${x.data.remote_path}`})));
+        el('li', {textContent: `${x.data.name} (${x.data.host}): ${x.data.old_remote_path || 'found on the host'} → ${x.data.remote_path}`})));
+    f.leave.hidden = !list.some(x => x.data.old_remote_path);
     const tmux = list.some(x => x.data.tmux);
     f.endold.closest('label').hidden = !tmux;
     f.endold.checked = tmux;
@@ -279,7 +287,7 @@ async function moveClaudeDialog(list) {
                 const rep = await MoveClaudeData(x.id, f.endold.checked);
                 done.push(x.id);
                 out.textContent += `${x.data.name}: ` + (rep.found ? `${rep.conversations} conversations, ${rep.files} files ` +
-                    `(${rep.memory} memory)${rep.config ? ', settings merged' : ''}` : 'no Claude data at the old path') + '\n';
+                    `(${rep.memory} memory)${rep.config ? ', settings merged' : ''}` : 'no Claude data at the old place') + '\n';
             } finally {
                 EventsOff(`movedir:${x.id}`);
             }
@@ -535,7 +543,7 @@ async function deleteHost(h) {
 }
 
 export {
-    canChangeDir, changeDirDialog, deactivateSession, deleteFolder, deleteHost, deleteSession, endRemote, exportDialog,
+    canChangeDir, canMoveClaudeHere, changeDirDialog, deactivateSession, deleteFolder, deleteHost, deleteSession, endRemote, exportDialog,
     folderDialog, importDialog, moveClaudeDialog,
     pageDialogs, requirementsDialog, resumeClaude, setSessionActive, stopClaude, stopContainer, switchDialog,
 };

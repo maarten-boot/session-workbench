@@ -43,7 +43,7 @@ jobs:
             os: windows-latest
             platform: windows/amd64
           - name: macos-universal
-            os: macos-latest
+            os: macos-15-intel          # macos-latest (arm64) runners often not acquired; Xcode still builds the universal binary
             platform: darwin/universal  # Apple silicon and Intel
     runs-on: ${{ matrix.os }}
     defaults:

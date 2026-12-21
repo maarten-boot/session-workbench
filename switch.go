@@ -19,6 +19,7 @@ import (
 
 	"session-workbench/internal/config"
 	"session-workbench/internal/handover"
+	"session-workbench/internal/idle"
 	"session-workbench/internal/remote"
 	"session-workbench/internal/requirements"
 	"session-workbench/internal/session"
@@ -132,8 +133,15 @@ func (a *App) SwitchHost(id, host string, endOld bool) (handover.Report, error) 
 		return rep, err
 	}
 	stage := filepath.Join(a.dataDir, "handover", id)
-	rep, err = handover.Switch(ctx, handover.Side{Target: r.Host.SSHTarget, Path: from},
-		handover.Side{Target: nr.Host.SSHTarget, Path: to}, stage, out)
+	oldSide, err := handover.Locate(ctx, handover.Side{Target: r.Host.SSHTarget, Path: from}, idle.Dir()+"/"+id, true, "")
+	if err != nil {
+		return rep, err
+	}
+	newSide, err := handover.Locate(ctx, handover.Side{Target: nr.Host.SSHTarget, Path: to}, "", false, "")
+	if err != nil {
+		return rep, err
+	}
+	rep, err = handover.Switch(ctx, oldSide, newSide, stage, out)
 	if err != nil {
 		return rep, err
 	}

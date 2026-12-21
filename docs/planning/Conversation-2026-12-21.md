@@ -48,3 +48,26 @@
 - Five scripts were not in the Makefile's smoke targets: checks, costhistory, disconnect, notesfind, sidebarcolors.
   The user: "yes, add them to the Makefile and commit".
   disconnect in smoke-sessions; checks, sidebarcolors, notesfind, costhistory in smoke-ui, next to their kin; `make -n smoke-all` lists 63 runs.
+- a785316 pushed; CI run 50875449901: linux, windows ok; macOS cancelled (no runner after 15 min, no steps); the user reruns.
+- Rerun of 50875449901 (attempt 2): success (macOS; linux, windows ok before).
+
+## NFS paths and the macOS runner
+
+- The user, on which paths changed in the NFS move: "the nfs paths used automount to the same location as local but realpath created names /net/<ip>/home/mboot/... from that."
+  Gap found: Claude Code files a project under its resolved working directory (`pwd -P`: /net/<ip>/home/mboot/...),
+  MoveClaudeData (movedir.go) and SwitchHost hand over the configured path's folder only, which then has no data.
+  Cost counting (internal/cost) already tries `pwd` and `pwd -P` and the transcript folder its hooks record.
+- The user: "yes swittch to macos-intel-15": build.yml macos-universal runs on `macos-15-intel` (was macos-latest); not committed.
+- Proposed the fix (last transcript of the hook state, resolved old path, given path, `~/.claude.json` entry of the same name); the user: "yes, implement the fix in v1.3.1".
+- Done: handover.Locate and located (lines R/T/D/S from one remote script), Side.Real and Side.Folder, Side.key and configKeys
+  (`~/.claude.json` entry by folder name, Real, Path, or the only one ending in Path), Same; MoveClaudeData and SwitchHost locate both sides
+  (the hook state only for the old side; the suffix guess only for the old side, else /home/me/x would match /net/<ip>/home/me/x's folder).
+- Tests: TestLocated, TestConfigKeys, TestSSHLocate (localhost: symlinked share, link removed, suffix); go test ./..., make build,
+  gui-smoke-changedir 14 ok, gui-smoke-switch 9 ok. SPEC F16a, PLAN, Tests.md updated. Not committed.
+- Not covered: the share replaced under the same configured path (no Change directory, so no old_remote_path and no Move Claude's data entry).
+- The user: "yes, add the menu entry, then commit".
+  MoveClaudeData without old_remote_path: the new side located first, its folder passed over (Locate's not) when looking for the old;
+  refused when nothing else is found; the old path is not cleared then. Session menu *Move Claude's data here…* (sessions.js canMoveClaudeHere:
+  an agent-host session, active, no old path); the window says "found on the host", no *Leave it* button.
+  gui-smoke-changedir: a folder under /net/sw-smoke…'s name moved to the path's folder (16 checks); folders, subfolders, hosts: one more "m".
+  Go, npm (115), ssh handover tests ok. Seen: after Edit host… Move the Local tab's shell stays in the old directory (Change directory… restarts it).

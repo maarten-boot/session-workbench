@@ -40,6 +40,13 @@ type Side struct {
 	Target string // ssh target
 	Home   string // the home holding .claude ("" = $HOME)
 	Path   string // the project's absolute path on that host
+	// Real is Path with its symbolic links resolved, when that differs
+	// (an automounted share: /home/me/x is /net/<host>/home/me/x); Claude
+	// Code files a project under the folder it runs in, resolved.
+	Real string
+	// Folder is the project's folder name under ~/.claude/projects (""
+	// = Encode(Path)), as Locate found it.
+	Folder string
 }
 
 func (s Side) home() string {
@@ -49,7 +56,134 @@ func (s Side) home() string {
 	return remote.Quote(s.Home)
 }
 
-func (s Side) folder() string { return ".claude/projects/" + Encode(s.Path) }
+func (s Side) name() string {
+	if s.Folder != "" {
+		return s.Folder
+	}
+	return Encode(s.Path)
+}
+
+func (s Side) folder() string { return ".claude/projects/" + s.name() }
+
+// key is the project's entry in ~/.claude.json's projects: one whose
+// encoded name is the side's folder, else Real or Path when present, else
+// the only entry ending in Path (an automount's /net/<host>/home/me/x for
+// /home/me/x); "" when none.
+func (s Side) key(ps map[string]any) string {
+	for k := range ps {
+		if Encode(k) == s.name() {
+			return k
+		}
+	}
+	for _, k := range []string{s.Real, s.Path} {
+		if _, ok := ps[k]; ok && k != "" {
+			return k
+		}
+	}
+	found := ""
+	for k := range ps {
+		if strings.HasSuffix(k, strings.TrimRight(s.Path, "/")) && strings.HasPrefix(k, "/") {
+			if found != "" {
+				return ""
+			}
+			found = k
+		}
+	}
+	return found
+}
+
+// newKey is the entry claude will use at the side: Real, else Path.
+func (s Side) newKey() string {
+	if s.Real != "" {
+		return s.Real
+	}
+	return s.Path
+}
+
+// Locate finds where Claude Code files the project on s's host and
+// returns s with Real and Folder set. stateFile (a shell word, may hold
+// $HOME; "" = none) is the session's hook state (internal/idle), whose
+// transcript_path names the folder claude wrote to last: it counts first,
+// so it is given only for the old side. Then come the folders of the
+// resolved and the given path that exist; with guess, the only folder
+// whose name ends in the path's (the share is gone); else the resolved
+// path's folder, where claude will put it. A folder named not (the new
+// side's, when the path stays and only the share under it changed) is
+// passed over.
+func Locate(ctx context.Context, s Side, stateFile string, guess bool, not string) (Side, error) {
+	script := "cd " + s.home() + ` || exit 4
+P=.claude/projects
+enc() { printf '%s' "$1" | sed 's/[^a-zA-Z0-9]/-/g'; }
+p=` + remote.Quote(s.Path) + `
+r=$(cd "$p" 2>/dev/null && pwd -P)
+printf 'R\t%s\n' "$r"
+f="` + stateFile + `"
+if [ -n "$f" ] && [ -f "$f" ]; then
+  t=$(sed -n '2,$p' "$f" | grep -o '"transcript_path":"[^"]*"' | head -n 1 | sed 's/^"transcript_path":"//; s/"$//')
+  d=${t%/*}; d=${d##*/}
+  case $t in */.claude/projects/*/*) [ -d "$P/$d" ] && printf 'T\t%s\n' "$d" ;; esac
+fi
+for w in "$r" "$p"; do
+  [ -n "$w" ] && [ -d "$P/$(enc "$w")" ] && printf 'D\t%s\n' "$(enc "$w")"
+done
+for x in "$P"/*"$(enc "$p")"; do [ -d "$x" ] && printf 'S\t%s\n' "${x##*/}"; done
+exit 0`
+	out, code, stderr, err := xfer.Run(ctx, s.Target, script, nil)
+	if err != nil {
+		return s, err
+	}
+	if code != 0 {
+		return s, fmt.Errorf("%s: looking for Claude's data, exit %d: %s", s.Target, code, lastLine(stderr))
+	}
+	return located(s, string(out), guess, not), nil
+}
+
+// located reads Locate's lines: "R <resolved path>", "T <folder>" (the
+// last transcript's), "D <folder>" (resolved, then given path), "S
+// <folder>" (name ends in the path's).
+func located(s Side, out string, guess bool, not string) Side {
+	var t, d string
+	var sfx []string
+	for _, l := range strings.Split(out, "\n") {
+		k, v, ok := strings.Cut(strings.TrimRight(l, "\r"), "\t")
+		if !ok || v == "" || (k != "R" && v == not) {
+			continue
+		}
+		switch k {
+		case "R":
+			if v != s.Path {
+				s.Real = v
+			}
+		case "T":
+			t = v
+		case "D":
+			if d == "" {
+				d = v
+			}
+		case "S":
+			if !slices.Contains(sfx, v) {
+				sfx = append(sfx, v)
+			}
+		}
+	}
+	switch {
+	case t != "":
+		s.Folder = t
+	case d != "":
+		s.Folder = d
+	case guess && len(sfx) == 1:
+		s.Folder = sfx[0]
+	default:
+		s.Folder = Encode(s.newKey())
+	}
+	return s
+}
+
+// Same reports whether both sides file the project in one folder of one
+// home: nothing to move.
+func Same(a, b Side) bool {
+	return a.Target == b.Target && a.Home == b.Home && a.name() == b.name()
+}
 
 // Report says what a switch copied.
 type Report struct {
@@ -172,6 +306,26 @@ func MergeConfig(fromJSON, toJSON []byte, fromPath, toPath string) ([]byte, bool
 	return append(b, '\n'), err == nil, err
 }
 
+// configKeys are the project's entries to merge from and into: the old
+// host's that matches from, and the new host's own that matches to, else
+// the one claude will use there.
+func configKeys(fromJSON, toJSON []byte, from, to Side) (string, string) {
+	fromKey, toKey := from.Path, to.newKey()
+	if m, err := decode(fromJSON); err == nil {
+		if k := from.key(projects(m)); k != "" {
+			fromKey = k
+		}
+	}
+	if m, err := decode(toJSON); err == nil && len(bytes.TrimSpace(toJSON)) > 0 {
+		for k := range projects(m) {
+			if Encode(k) == to.name() {
+				toKey = k
+			}
+		}
+	}
+	return fromKey, toKey
+}
+
 func decode(b []byte) (map[string]any, error) {
 	d := json.NewDecoder(bytes.NewReader(b))
 	d.UseNumber() // numbers stay as written
@@ -256,7 +410,11 @@ func Switch(ctx context.Context, from, to Side, dir string, out io.Writer) (Repo
 		return rep, err
 	}
 	fromDir, toDir := filepath.Join(dir, "from"), filepath.Join(dir, "to")
-	fmt.Fprintf(out, "Fetching Claude's state for %s from %s…\n", from.Path, from.Target)
+	where := from.Path
+	if from.Folder != "" && from.Folder != Encode(from.Path) {
+		where += " (filed as " + from.Folder + ")"
+	}
+	fmt.Fprintf(out, "Fetching Claude's state for %s from %s…\n", where, from.Target)
 	found, err := fetch(ctx, from, fromDir)
 	if err != nil {
 		return rep, err
@@ -277,7 +435,7 @@ func Switch(ctx context.Context, from, to Side, dir string, out io.Writer) (Repo
 			if err := os.Rename(srcProj, renamed); err != nil {
 				return rep, err
 			}
-			rep.Notes = append(rep.Notes, fmt.Sprintf("the project's path differs (%s there): its folder is renamed", to.Path))
+			rep.Notes = append(rep.Notes, fmt.Sprintf("the project's path differs (%s there): its folder is renamed", to.newKey()))
 		}
 		changes, err := Changes(filepath.Join(fromDir, filepath.FromSlash(to.folder())), filepath.Join(toDir, filepath.FromSlash(to.folder())))
 		if err != nil {
@@ -311,7 +469,8 @@ exec tar -xf -`
 	toFile := filepath.Join(toDir, ".claude.json")
 	toCfg, _ := os.ReadFile(toFile)
 	if len(fromCfg) > 0 {
-		merged, changed, err := MergeConfig(fromCfg, toCfg, from.Path, to.Path)
+		fromKey, toKey := configKeys(fromCfg, toCfg, from, to)
+		merged, changed, err := MergeConfig(fromCfg, toCfg, fromKey, toKey)
 		if err != nil {
 			return rep, err
 		}

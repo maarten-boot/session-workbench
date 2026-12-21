@@ -555,6 +555,19 @@ host's `local_prefix`), e.g. `~/share-local/workspace`.
     the old path), output as `movedir:<id>` events, then forgets the old path; the Remote tab
     starts again at the new path. *Leave it at the old path* forgets it without moving; *Later*
     keeps the mark.
+  - Where Claude's data is (handover.Locate; also for *Switch host…*): Claude Code files a project
+    under the folder it runs in with symbolic links resolved (`pwd -P`), so a path on an
+    automounted share (`/home/me/x` reached as `/net/<host>/home/me/x`) has its data under the
+    resolved name. The old data is the first found of: the folder of the session's last
+    transcript (its hook state, internal/idle; found also when the share is gone), the folder of
+    the resolved old path, of the old path as given, and the only folder whose name ends in the
+    old path's. The new folder is the resolved new path's (or one that exists already for it).
+    The `~/.claude.json` entry taken is the one of that folder's name, else the resolved or given
+    path, else the only one ending in the old path; it goes under the resolved new path.
+  - Session menu *Move Claude's data here…* (a session on an agent host, active, without an old
+    path): for a share replaced under the same path (an automounted NFS share by a VM share);
+    the same window, the old place being the session's last transcript's folder or the only
+    folder named like the path, the path's own folder passed over; refused when none is found.
 - F17. Stopping claude (internal/idle, idlestop.go). `[ui] idle_stop` (Settings →
   Terminals: never, 5 min … 2 h; any duration 1m–24h in config.toml; default never) and a
   session's own `idle_stop` (Edit…: default, never, or a time; shown for sessions running

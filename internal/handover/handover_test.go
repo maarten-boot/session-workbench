@@ -186,3 +186,134 @@ func TestSSHMoveDir(t *testing.T) {
 		t.Errorf("config:\n%s", cfg)
 	}
 }
+
+// TestLocated: the last transcript's folder first, then the resolved and
+// the given path's, the only name ending in the path's when guessing, else
+// where claude will file it (SPEC F16a, automounted shares).
+func TestLocated(t *testing.T) {
+	s := Side{Path: "/home/me/app"}
+	for _, c := range []struct {
+		out          string
+		guess        bool
+		real, folder string
+		not          string
+	}{
+		{"R\t/net/h/home/me/app\nT\t-old\nD\t-net-h-home-me-app\n", true, "/net/h/home/me/app", "-old", ""},
+		{"R\t/net/h/home/me/app\nD\t-net-h-home-me-app\nD\t-home-me-app\n", true, "/net/h/home/me/app", "-net-h-home-me-app", ""},
+		{"R\t/home/me/app\nD\t-home-me-app\n", true, "", "-home-me-app", ""},
+		{"R\t\nS\t-net-h-home-me-app\n", true, "", "-net-h-home-me-app", ""},
+		{"R\t\nS\t-net-h-home-me-app\n", false, "", "-home-me-app", ""},
+		{"R\t\nS\t-net-a-home-me-app\nS\t-net-b-home-me-app\n", true, "", "-home-me-app", ""},
+		{"R\t/vm/app\r\n", false, "/vm/app", "-vm-app", ""},
+		// The share replaced under the same path: the new folder passed over.
+		{"R\t/home/me/app\nT\t-home-me-app\nD\t-home-me-app\nS\t-net-h-home-me-app\nS\t-home-me-app\n", true, "", "-net-h-home-me-app", "-home-me-app"},
+		{"R\t/home/me/app\nD\t-home-me-app\nS\t-home-me-app\n", true, "", "-home-me-app", "-home-me-app"},
+	} {
+		got := located(s, c.out, c.guess, c.not)
+		if got.Real != c.real || got.Folder != c.folder {
+			t.Errorf("%q guess %v: real %q folder %q, want %q %q", c.out, c.guess, got.Real, got.Folder, c.real, c.folder)
+		}
+	}
+}
+
+// TestConfigKeys: the old entry is the one Claude filed (its encoded name
+// the folder's, Real, Path, or the only one ending in Path); the new one
+// is the host's own matching the folder, else the resolved path.
+func TestConfigKeys(t *testing.T) {
+	from := Side{Path: "/home/me/app", Folder: "-net-h-home-me-app"}
+	cfg := []byte(`{"projects":{"/net/h/home/me/app":{},"/home/me/other":{}}}`)
+	if k := from.key(projects(must(t, cfg))); k != "/net/h/home/me/app" {
+		t.Errorf("by folder: %q", k)
+	}
+	if k := (Side{Path: "/home/me/app"}).key(projects(must(t, cfg))); k != "/net/h/home/me/app" {
+		t.Errorf("by suffix: %q", k)
+	}
+	two := []byte(`{"projects":{"/net/a/home/me/app":{},"/net/b/home/me/app":{}}}`)
+	if k := (Side{Path: "/home/me/app"}).key(projects(must(t, two))); k != "" {
+		t.Errorf("two by suffix: %q", k)
+	}
+	if k := (Side{Path: "/home/me/app", Real: "/net/b/home/me/app"}).key(projects(must(t, two))); k != "/net/b/home/me/app" {
+		t.Errorf("by Real: %q", k)
+	}
+	to := Side{Path: "/home/me/app", Real: "/vm/app"}
+	if f, n := configKeys(cfg, nil, from, to); f != "/net/h/home/me/app" || n != "/vm/app" {
+		t.Errorf("keys %q %q", f, n)
+	}
+	if _, n := configKeys(cfg, []byte(`{"projects":{"/vm//app":{}}}`), from, Side{Path: "/vm/app", Folder: "-vm--app"}); n != "/vm//app" {
+		t.Errorf("own key %q", n)
+	}
+}
+
+func must(t *testing.T, b []byte) map[string]any {
+	t.Helper()
+	m, err := decode(b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return m
+}
+
+// TestSSHLocate: Claude's data under an automounted share's resolved path
+// moves to a new path; found by the session's last transcript when the
+// share is gone, or by the name ending in the path's (make test-ssh).
+func TestSSHLocate(t *testing.T) {
+	target := os.Getenv("SW_SSH_TARGET")
+	if target == "" || runtime.GOOS == "windows" {
+		t.Skip("set SW_SSH_TARGET (e.g. localhost)")
+	}
+	ctx := context.Background()
+	home, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	real := filepath.Join(home, "net", "srv", "share", "app")
+	os.MkdirAll(real, 0o755)
+	link := filepath.Join(home, "share")
+	if err := os.Symlink(filepath.Join(home, "net", "srv", "share"), link); err != nil {
+		t.Fatal(err)
+	}
+	old := filepath.Join(link, "app")
+	newDir := filepath.Join(home, "vm", "app")
+	os.MkdirAll(newDir, 0o755)
+	now := time.Now()
+	op := filepath.Join(home, ".claude", "projects", Encode(real))
+	write(t, filepath.Join(op, "s1.jsonl"), "conversation one", now)
+	write(t, filepath.Join(home, ".claude.json"), `{"projects":{"`+real+`":{"allowedTools":["Bash(make)"]}}}`, now)
+
+	from, err := Locate(ctx, Side{Target: target, Home: home, Path: old}, "", true, "")
+	if err != nil || from.Real != real || from.Folder != Encode(real) {
+		t.Fatalf("resolved: %+v %v", from, err)
+	}
+	to, err := Locate(ctx, Side{Target: target, Home: home, Path: newDir}, "", false, "")
+	if err != nil || to.Folder != Encode(newDir) || Same(from, to) {
+		t.Fatalf("new side: %+v %v", to, err)
+	}
+	var log strings.Builder
+	rep, err := Switch(ctx, from, to, filepath.Join(t.TempDir(), "stage"), &log)
+	if err != nil {
+		t.Fatalf("%v\n%s", err, log.String())
+	}
+	b, _ := os.ReadFile(filepath.Join(home, ".claude", "projects", Encode(newDir), "s1.jsonl"))
+	cfg, _ := os.ReadFile(filepath.Join(home, ".claude.json"))
+	if rep.Conversations != 1 || !rep.Config || string(b) != "conversation one" || strings.Count(string(cfg), "Bash(make)") != 2 {
+		t.Errorf("report %+v, moved %q, config %s\n%s", rep, b, cfg, log.String())
+	}
+
+	// The share gone: the session's hook state names the last transcript.
+	os.Remove(link)
+	state := filepath.Join(home, "state")
+	write(t, state, "busy\n{\"transcript_path\":\""+filepath.Join(op, "s1.jsonl")+"\"}\n", now)
+	if s, err := Locate(ctx, Side{Target: target, Home: home, Path: old}, state, true, ""); err != nil || s.Folder != Encode(real) || s.Real != "" {
+		t.Errorf("by transcript: %+v %v", s, err)
+	}
+	// No state either: the only folder whose name ends in the path's.
+	gone := "/sw-gone-" + filepath.Base(home) + "/app"
+	sp := filepath.Join(home, ".claude", "projects", Encode("/net/10.0.0.1"+gone))
+	os.MkdirAll(sp, 0o700)
+	if s, err := Locate(ctx, Side{Target: target, Home: home, Path: gone}, "", true, ""); err != nil || s.Folder != filepath.Base(sp) {
+		t.Errorf("by suffix: %+v %v", s, err)
+	}
+	if s, err := Locate(ctx, Side{Target: target, Home: home, Path: gone}, "", false, ""); err != nil || s.Folder != Encode(gone) {
+		t.Errorf("no guess: %+v %v", s, err)
+	}
+}

@@ -11,7 +11,7 @@ import {groupAction, moveBy, setGroup} from './drag';
 import {confirmDialog, hostDialog, recordsRemote, sessionDialog, setSessionColors, setSessionRecord} from './dialogs';
 import {fullItems, getFromAgent, syncSendDialog} from './sync';
 import {
-    canChangeDir, changeDirDialog, deactivateSession, deleteFolder, deleteHost, deleteSession, endRemote, exportDialog,
+    canChangeDir, canMoveClaudeHere, changeDirDialog, deactivateSession, deleteFolder, deleteHost, deleteSession, endRemote, exportDialog,
     folderDialog, importDialog, moveClaudeDialog, requirementsDialog, resumeClaude, setSessionActive, stopClaude,
     stopContainer, switchDialog,
 } from './sessions';
@@ -70,7 +70,8 @@ function sessionMenu(s, x, y) {
         {label: 'Edit…', action: () => sessionDialog(s)},
         // A new directory, keeping the session; then Claude's data (SPEC F16a).
         ...(canChangeDir(s.data) ? [{label: 'Change directory…', action: () => changeDirDialog(s)}] : []),
-        ...(s.data.old_remote_path ? [{label: 'Move Claude\'s data to the new path…', action: () => moveClaudeDialog([s])}] : []),
+        ...(s.data.old_remote_path ? [{label: 'Move Claude\'s data to the new path…', action: () => moveClaudeDialog([s])}]
+            : canMoveClaudeHere(s.data) ? [{label: 'Move Claude\'s data here…', action: () => moveClaudeDialog([s])}] : []),
         {label: 'Move up', action: () => moveBy(s, -1)},
         {label: 'Move down', action: () => moveBy(s, 1)},
         {label: 'Move to folder…', disabled: !app.state.groups.length && !s.data.group, action: () => folderPicker(s, x, y)},

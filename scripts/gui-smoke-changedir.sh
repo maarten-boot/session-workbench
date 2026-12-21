@@ -6,6 +6,9 @@
 # old one (the Remote tab starts a new one in the new folder); the Local tab starts again in the new directory. Then Edit host…
 # with a new local and remote prefix, Move: the session goes along to the
 # same folder under the new prefix, and Claude's data follows again.
+# Last the share under the same path changes (an automount's /net/… name
+# before): Move Claude's data here… finds the only folder named like the
+# path and files it under the path.
 # The "host" is localhost and shares this user's ~/.claude: the test makes
 # and removes only its own project folders there; ~/.claude.json is read,
 # never written (a test path has no entry in it).
@@ -33,10 +36,11 @@ enc() { printf '%s' "$1" | sed 's/[^A-Za-z0-9]/-/g'; }
 P1=$HOME/.claude/projects/$(enc $OUT/nfs/app)
 P2=$HOME/.claude/projects/$(enc $OUT/nfs/app2)
 P3=$HOME/.claude/projects/$(enc $OUT/share/app2)
+P4=$HOME/.claude/projects/$(enc /net/sw-smoke$OUT/share/app2)
 mkdir -p $P1/memory
 echo '{"type":"user","message":"hello"}' >$P1/conv1.jsonl
 echo '- remembered' >$P1/memory/MEMORY.md
-cleanup() { rm -rf "$P1" "$P2" "$P3"; tmux kill-session -t "=cw-$ID" 2>/dev/null; }
+cleanup() { rm -rf "$P1" "$P2" "$P3" "$P4"; tmux kill-session -t "=cw-$ID" 2>/dev/null; }
 trap cleanup EXIT
 k() { xdotool key "$@"; sleep 0.6; }
 shot() { import -window root $OUT/$1.png; }
@@ -86,6 +90,16 @@ k Return; sleep 5                                       # Move Claude's data
 shot 7-moved-host
 check "Claude's data followed the host's new prefix" test -f $P3/conv1.jsonl
 expect "no old remote path left after the host move" "" "$(field old_remote_path)"
+
+# The same path, another share under it: Claude had filed it as /net/….
+mkdir -p $P4
+echo '{"type":"user","message":"from nfs"}' >$P4/conv2.jsonl
+click 114 131 3; menu m                                 # session menu → Move Claude's data here…
+shot 8-moveclaude-here
+k Return; sleep 5                                       # Move Claude's data
+shot 9-moved-here
+check "Claude's data under the /net/… name moved to the path's folder" test -f $P3/conv2.jsonl
+check "the /net/… folder is kept" test -f $P4/conv2.jsonl
 alive
 stop_app
 finish

@@ -17,6 +17,7 @@ import (
 
 	"session-workbench/internal/config"
 	"session-workbench/internal/handover"
+	"session-workbench/internal/idle"
 	"session-workbench/internal/reclog"
 	"session-workbench/internal/remote"
 	"session-workbench/internal/session"
@@ -87,15 +88,15 @@ func (a *App) moveLogDir(pc session.PathChange) string {
 // Switch host does between hosts: with endOld it first ends the tmux
 // session (still in the old folder), then fetches, renames, sends what the
 // host lacks or has older and merges the ~/.claude.json entry; nothing is
-// deleted. Progress goes out as "movedir:<id>" events.
+// deleted. Progress goes out as "movedir:<id>" events. Without an old
+// path (the share under the same path changed, e.g. NFS to a VM share)
+// it looks for the data elsewhere: the session's last transcript, the
+// only folder whose name ends in the path's, the new folder passed over.
 func (a *App) MoveClaudeData(id string, endOld bool) (handover.Report, error) {
 	var rep handover.Report
 	r, err := a.sessions.Resolve(id)
 	if err != nil {
 		return rep, err
-	}
-	if r.OldRemotePath == "" {
-		return rep, errors.New("Claude's data is at the session's path already")
 	}
 	if r.Inactive {
 		return rep, session.ErrInactive
@@ -115,7 +116,11 @@ func (a *App) MoveClaudeData(id string, endOld bool) (handover.Report, error) {
 	}
 	ctx, cancel := context.WithTimeout(a.ctx, 10*time.Minute)
 	defer cancel()
-	from, err := remoteAbs(ctx, r.Host.SSHTarget, r.OldRemotePath)
+	old := r.OldRemotePath
+	if old == "" {
+		old = r.RemotePath
+	}
+	from, err := remoteAbs(ctx, r.Host.SSHTarget, old)
 	if err != nil {
 		return rep, err
 	}
@@ -123,18 +128,41 @@ func (a *App) MoveClaudeData(id string, endOld bool) (handover.Report, error) {
 	if err != nil {
 		return rep, err
 	}
-	if handover.Encode(from) != handover.Encode(to) {
+	// Claude files the project under its resolved folder (an automounted
+	// share: /net/<host>/…), the old one maybe under a share gone by now.
+	newSide, err := handover.Locate(ctx, handover.Side{Target: r.Host.SSHTarget, Path: to}, "", false, "")
+	if err != nil {
+		return rep, err
+	}
+	not := ""
+	if r.OldRemotePath == "" {
+		not = newSide.Folder
+	}
+	oldSide, err := handover.Locate(ctx, handover.Side{Target: r.Host.SSHTarget, Path: from}, idle.Dir()+"/"+id, true, not)
+	if err != nil {
+		return rep, err
+	}
+	if handover.Same(oldSide, newSide) {
+		if r.OldRemotePath == "" {
+			return rep, errors.New("no Claude data for this session found elsewhere on " + r.Host.Name)
+		}
+	} else {
 		stage := filepath.Join(a.dataDir, "handover", id)
-		rep, err = handover.Switch(ctx, handover.Side{Target: r.Host.SSHTarget, Path: from},
-			handover.Side{Target: r.Host.SSHTarget, Path: to}, stage, out)
+		rep, err = handover.Switch(ctx, oldSide, newSide, stage, out)
 		if err != nil {
 			return rep, err
 		}
 	}
-	if err := a.sessions.LetOldPath(id); err != nil {
-		return rep, err
+	if r.OldRemotePath != "" {
+		if err := a.sessions.LetOldPath(id); err != nil {
+			return rep, err
+		}
 	}
-	fmt.Fprintf(out, "Claude's data for %s is filed under %s now.\n", r.Name, to)
+	where := to
+	if newSide.Real != "" {
+		where = newSide.Real
+	}
+	fmt.Fprintf(out, "Claude's data for %s is filed under %s now.\n", r.Name, where)
 	return rep, nil
 }
 

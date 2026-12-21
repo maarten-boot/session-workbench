@@ -33,7 +33,7 @@ ssh -o BatchMode=yes localhost "tmux new-session -d -s 'cw-$TMPID'"
 # Rows are at y=90/133/176; menu items are picked from the keyboard.
 click 120 90 3                         # right-click first session (tmp)
 shot 04-menu
-menu m m                               # "Move down" -> var, tmp, usr
+menu m m m                             # "Move down" -> var, tmp, usr
 sleep 1; shot 05-moved
 click 120 133 3                        # right-click the second row (now tmp)
 menu d d d                             # Disconnect, Deactivate session…, Delete session…
