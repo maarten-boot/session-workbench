@@ -17,8 +17,9 @@
 - Go tests and npm tests (115) pass.
 
 ## Where the work stopped
-- Committed the Locate fix, Move Claude's data here…, macos-15-intel and the earlier CI log lines; the user pushes.
-- After the push: watch CI, first run on `macos-15-intel` (does the universal build work there?).
+- 71ed596 pushed (Locate fix, Move Claude's data here…, macos-15-intel); CI run 50887977013 success, macOS on
+  macos-15-intel in 5 min 19 s.
+- Local tab after Edit host… Move starts again in the new directory (dialogs.js); committed, the user pushes.
 - The user: package updates (step 1) from 2026-12-22.
 
 ## Next steps
@@ -32,7 +33,6 @@
 ## Open decisions / gaps
 - NFS answer: the remote paths equal the local ones, but automount made Claude file them as /net/<ip>/home/mboot/...;
   handled by Locate and Move Claude's data here….
-- After Edit host… Move the Local tab's shell stays in the old directory (Change directory… restarts it); not fixed, not asked.
 - A working-copy (sync) session whose directory name changes gets a new remote workdir: Send to agent there (not automated).
 - Not tested: ssh session export/import; screen on a real machine; F16a on Windows (Go tests run in CI).
 - CI: macOS runners were often not acquired on macos-latest; switched to `macos-15-intel` (Go tests now run on Intel only).

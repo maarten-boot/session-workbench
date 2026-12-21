@@ -90,6 +90,9 @@ k Return; sleep 5                                       # Move Claude's data
 shot 7-moved-host
 check "Claude's data followed the host's new prefix" test -f $P3/conv1.jsonl
 expect "no old remote path left after the host move" "" "$(field old_remote_path)"
+k ctrl+shift+1; sleep 2                                 # Local: started again in the moved directory
+xdotool type --delay 10 "pwd > $SW_OUT/local2.txt"; k Return; sleep 1
+expect "the Local tab starts in the directory moved with the prefix" "$OUT/share/app2" "$(cat $SW_OUT/local2.txt 2>&1)"
 
 # The same path, another share under it: Claude had filed it as /net/….
 mkdir -p $P4

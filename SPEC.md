@@ -542,7 +542,7 @@ host's `local_prefix`), e.g. `~/share-local/workspace`.
     gives each session under the old prefix the same folder under the new one (it need not
     exist yet); Keep leaves them (those now outside the prefix show their error until Change
     directory…). Any session whose remote path changes (also with only a new remote prefix)
-    is listed after Save.
+    is listed after Save. The Local tab of a session that moved starts again in its new directory.
   - When the remote path changes, the old one is kept as `old_remote_path` on the session
     (the first one, while Claude's data is still there; changing back clears it). The
     sidebar shows ⇢ on it (its tooltip says where the data is), and the session menu

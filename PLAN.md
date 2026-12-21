@@ -28,6 +28,8 @@ Notes in *italics* record where the implementation differs from the original pla
   replaced under the same path (MoveClaudeData without an old path, the path's own folder passed over). Tests:
   TestLocated, TestConfigKeys, TestSSHLocate, gui-smoke-changedir (Move here); folders, subfolders, hosts one more "m". CI macOS job on `macos-15-intel` (macos-latest
   runners often not acquired; the user: "yes swittch to macos-intel-15").
+  The user: "fix the Local tab after Edit host Move": its shell starts again in the moved directory (dialogs.js,
+  as Change directory… does); gui-smoke-changedir checks it.
 - v1.3.0 (2026-12-17): ssh sessions (SPEC F2d). The user: "i have been thinking of adding also plain ssh sessions,
   the tabs would stay mostly the same except for the web tab ... there would also be no cost data", then
   "for ssh sessions host and login name become paramers of the session and there is no need for host"; chosen:

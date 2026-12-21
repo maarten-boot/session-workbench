@@ -403,6 +403,11 @@ async function hostDialog(h = null, presetName = null) {
             ? {local_prefix: f.elements.local_prefix.value, remote_prefix: f.elements.remote_prefix.value, remote_workdir: ''}
             : {local_prefix: '', remote_prefix: '', remote_workdir: f.elements.remote_workdir.value}),
     }, await movesWithPrefix(h, f.elements.local_prefix.value)), null, () => moveWindow(dlg).pin());
+    // A session moved with the prefix: its Local tab's shell starts again
+    // in the new directory, as after Change directory… (SPEC F16a).
+    for (const c of changed ?? []) {
+        if (c.old_local !== c.new_local) app.sessions.get(c.id)?.tab('local')?.dropView();
+    }
     if (ok) await app.reload();
     // New prefixes moved its sessions: Claude's data can follow (SPEC F16a).
     const moved = (changed ?? []).map(c => app.sessions.get(c.id)).filter(x => x?.data.old_remote_path);

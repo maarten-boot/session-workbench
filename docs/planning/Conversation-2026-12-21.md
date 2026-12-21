@@ -71,3 +71,6 @@
   an agent-host session, active, no old path); the window says "found on the host", no *Leave it* button.
   gui-smoke-changedir: a folder under /net/sw-smoke…'s name moved to the path's folder (16 checks); folders, subfolders, hosts: one more "m".
   Go, npm (115), ssh handover tests ok. Seen: after Edit host… Move the Local tab's shell stays in the old directory (Change directory… restarts it).
+- 71ed596 pushed; CI run 50887977013: success (linux, windows, macOS on macos-15-intel in 5 min 19 s; release skipped).
+- The user: "fix the Local tab after Edit host Move". dialogs.js: after SaveHostMoving, a session whose local folder changed drops its Local view
+  (starts again in the new directory, as after Change directory…). gui-smoke-changedir checks it (17 checks ok); npm 115 ok.
