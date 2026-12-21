@@ -17,13 +17,12 @@
 - Go tests and npm tests (115) pass.
 
 ## Where the work stopped
-- v1.3.1 version commit made (wails.json 1.3.1, SPEC/README status, PLAN dated, Tests.md, log), on top of 29b5e14
-  (Go 1.27.5, x/net 0.64.0). Full GUI suite: 653 checks ok; repocheck and activelimit failed once each (timing; passed twice on rerun);
-  the user accepted that. make test-ssh ok.
-- The user pushes; then watch CI.
+- 0856e99 (v1.3.1) pushed; CI run 50903676681: windows crashed once in the Go runtime (internal/share), passed on the rerun.
+- Cross-check done: SPEC, PLAN, code agree; README (automount note, Move Claude's data here…, Go 1.27.5+) and CLAUDE.md fixed,
+  committed; the user pushes, CI, then tags v1.3.1.
 
 ## Next steps
-1. After the version commit's CI passes: cross-check SPEC/PLAN/code; then the user tags.
+1. After the cross-check commit's CI passes the user tags v1.3.1 (gh release follows from the tag in CI).
 2. From 2026-12-24: artifacts older than 14 days and 5 releases: propose cleanup (keep the newest 2), list, ask.
 3. Later: other AI agent kinds next to claude.
 
@@ -32,6 +31,7 @@
   handled by Locate and Move Claude's data here….
 - A working-copy (sync) session whose directory name changes gets a new remote workdir: Send to agent there (not automated).
 - Not tested: ssh session export/import; screen on a real machine; F16a on Windows (Go tests run in CI).
+- CI: Windows Go tests crashed once in the runtime (exception below goroutine stack bottom, internal/share, -race); rerun passed.
 - CI: macOS runners were often not acquired on macos-latest; switched to `macos-15-intel` (Go tests now run on Intel only).
 
 ## How to run/test

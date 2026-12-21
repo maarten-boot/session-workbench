@@ -32,7 +32,7 @@ Read only the part of a large file you need: grep SPEC.md, README.md and the JS 
 
 ## Build and test
 
-- Build: `PATH=$PATH:$HOME/go/bin make build` → build/bin/session-workbench (Go 1.27 via GOTOOLCHAIN).
+- Build: `PATH=$PATH:$HOME/go/bin make build` → build/bin/session-workbench (Go 1.27.5 via GOTOOLCHAIN).
 - Go: `go test ./...`; frontend: `cd frontend && npm test` (a new test file goes into package.json's list).
 - GUI: `xvfb-run -a -s "-screen 0 1400x900x24" scripts/gui-smoke-X.sh build/bin/session-workbench /tmp/multi-session-ssh-dev/<dir>`.
   GUI tests use their own profile, never the real config, and clean up; check `df -h /tmp` first.

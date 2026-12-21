@@ -33,6 +33,8 @@ Notes in *italics* record where the implementation differs from the original pla
   Dependencies: Go 1.27.0 → 1.27.5 (go.mod minimum; CI takes the newest 1.27) and x/net 0.62.0 → 0.64.0
   (CVE-2026-97044, CVE-2026-97047; both of 2026-12-08, 13 days: the user "today is fine"), with x/crypto 0.60.0,
   x/sync 0.25.0, x/sys 0.50.0, x/text 0.44.0 (all older than 2 weeks); `make notices`.
+  Cross-check after CI (run 50903676681, windows passed on the rerun): SPEC, PLAN and code agree; README got the
+  automount note and Move Claude's data here…, and Go 1.27.5+; CLAUDE.md Go 1.27.5.
 - v1.3.0 (2026-12-17): ssh sessions (SPEC F2d). The user: "i have been thinking of adding also plain ssh sessions,
   the tabs would stay mostly the same except for the web tab ... there would also be no cost data", then
   "for ssh sessions host and login name become paramers of the session and there is no need for host"; chosen:

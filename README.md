@@ -53,7 +53,7 @@ previous tag (`scripts/changes.sh --release vX.Y.Z`).
 
 ## Build
 
-Requirements: Go 1.27+ (an older Go, 1.21 or later, downloads 1.27 by itself in this folder,
+Requirements: Go 1.27.5+ (an older Go, 1.21 or later, downloads 1.27.5 by itself in this folder,
 unless `GOTOOLCHAIN=local`), Node 18+ with npm, Wails CLI v2.17
 (`go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.1`).
 
@@ -605,6 +605,12 @@ Claude's data to the new path…* in its menu; *Leave it at the old path* forget
 whole share moves, change the host instead: *Edit host…* with the new local (and remote) prefix
 asks whether its sessions move along (the same folders under the new prefix), then offers the
 same window for all of them. In the config the waiting move is `old_remote_path` on the session.
+Claude Code files a project under its folder with symbolic links resolved, so behind an
+automounted share (`/home/me/x` reached as `/net/<server>/home/me/x`) its data is under the
+`/net/…` name: the move looks there too (the folder the session's claude wrote to last, the
+resolved path, the path, or the only folder named like the path). When the share under the
+same path changes (the NFS automount replaced by a VM share mounted at that path), session menu
+→ **Move Claude's data here…** finds the data filed elsewhere and moves it to the path's folder.
 
 **Requirements.** Session menu → **Requirements…** keeps a list of the software the project
 needs on its agent host in `.session-workbench/requirements` (it goes with the project):

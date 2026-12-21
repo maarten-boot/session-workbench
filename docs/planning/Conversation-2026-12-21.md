@@ -94,3 +94,11 @@
   gui-smoke-activelimit (Cancel: no New session dialog); both passed on two reruns each (timing; not in code changed since 90bb158).
 - The user: "when the suite passes, commit v1.3.1": the first run had the 2 failures, so asked before committing.
 - The user: "yes, commit v1.3.1".
+- 0856e99 pushed; CI run 50903676681: linux, macOS ok; windows failed in Go tests: internal/share crashed in the Go runtime
+  ("fatal error: exception dispatched below goroutine stack bottom" in sigtramp, then "unsafe.Slice: len out of range" in the traceback; no app frames).
+  The run before (50891435848) was on go1.27.5 too and passed; new since: x/crypto 0.60.0, x/sys 0.50.0, x/net 0.64.0 (pure Go in share's path).
+  Likely a runtime/race-detector flake on Windows; the user reruns the failed job.
+- The user reran the failed job: CI run 50903676681 attempt 2 success (windows ok): the Windows crash was a one-off.
+- Cross-check SPEC/PLAN/code for v1.3.1: handover.Locate/located/key/configKeys/Same, MoveClaudeData and SwitchHost use Locate,
+  Move Claude's data here… (canMoveClaudeHere), Local tab after Edit host… Move, Disconnected list and state tag, versions: all as SPEC and PLAN say.
+  Gaps fixed: README (automount note, Move Claude's data here…, Go 1.27.5+), CLAUDE.md (Go 1.27.5). Fix stays in v1.3.1 (before the tag).
