@@ -9,7 +9,7 @@
     "test": "node --test src/spelling.test.mjs src/lists.test.mjs src/appearance.test.mjs src/fuzzy.test.mjs src/keys.test.mjs src/prompts.test.mjs src/format.test.mjs src/markup.test.mjs src/cmdmenu.test.mjs src/qaparse.test.mjs src/dockerfile.test.mjs src/services.test.mjs src/idle.test.mjs src/cost.test.mjs src/tags.test.mjs src/osc52.test.mjs src/changes.test.mjs src/vmshare.test.mjs src/activelimit.test.mjs src/intervals.test.mjs src/sidebarcolors.test.mjs src/costhistory.test.mjs src/resize.test.mjs"
   },
   "devDependencies": {
-    "vite": "^6.4.5"
+    "vite": "^6.4.6"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.1",
