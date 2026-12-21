@@ -14,7 +14,7 @@ read its security section if the agent host can write to your repositories.
 New here? **[docs/TUTORIAL.md](docs/TUTORIAL.md)** takes you from the download to your first
 claude session, with screenshots (`make tutorial-pdf` makes a PDF of it).
 
-Status: v1.3.0: sessions with Local, Files (sizes, dates, sort by name or date), Remote,
+Status: v1.3.1 (in progress): sessions with Local, Files (sizes, dates, sort by name or date), Remote,
 Notes (page trees with formatting, lists and check lists, spelling, D2 diagrams), Web and Q&A tabs, what changed per release (What's new), Remote tab recordings, session folders and tags,
 ssh sessions to machines without an agent host, themes and color modes, quick switcher, a command menu and a prompts menu in the Local and Remote tabs, editable
 start commands, private shell history per session, activity badges, desktop notifications,
@@ -592,6 +592,19 @@ session on the old host first (ticked), so claude there stops writing. The code:
 folder or a live share both hosts work on the directory on your laptop; a working copy is first
 fetched from the old host (*Get from agent*), and the new host's Remote tab offers *Send to
 agent*. Notes, Q&A and recordings are on your laptop and stay one set.
+
+**Moving a session's directory.** When the project moves (an NFS share replaced by a local VM
+share, say), session menu → **Change directory…** points the session at the new directory and
+keeps everything else: its id, notes, Q&A, cost, shell history and recordings (their folder is
+renamed along). Its path on the agent host follows the host's mapping, and Claude Code files a
+project's conversations, memory, trust and allowed tools under that path, so a window offers
+**Move Claude's data** right away: it ends the tmux session still in the old folder (ticked),
+copies what the new path lacks or has older (nothing is deleted at the old path), and merges
+the settings, as *Switch host…* does between hosts. *Later* leaves ⇢ on the session and *Move
+Claude's data to the new path…* in its menu; *Leave it at the old path* forgets it. When the
+whole share moves, change the host instead: *Edit host…* with the new local (and remote) prefix
+asks whether its sessions move along (the same folders under the new prefix), then offers the
+same window for all of them. In the config the waiting move is `old_remote_path` on the session.
 
 **Requirements.** Session menu → **Requirements…** keeps a list of the software the project
 needs on its agent host in `.session-workbench/requirements` (it goes with the project):

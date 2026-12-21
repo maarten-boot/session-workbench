@@ -106,6 +106,7 @@ export namespace config {
 	    tmux?: boolean;
 	    idle_stop: string;
 	    kind: string;
+	    old_remote_path: string;
 	    machine: string;
 	    login: string;
 	    port: number;
@@ -141,6 +142,7 @@ export namespace config {
 	        this.tmux = source["tmux"];
 	        this.idle_stop = source["idle_stop"];
 	        this.kind = source["kind"];
+	        this.old_remote_path = source["old_remote_path"];
 	        this.machine = source["machine"];
 	        this.login = source["login"];
 	        this.port = source["port"];
@@ -734,6 +736,30 @@ export namespace main {
 	        this.text = source["text"];
 	        this.in_repo = source["in_repo"];
 	        this.state = source["state"];
+	    }
+	}
+	export class DirChange {
+	    id: string;
+	    name: string;
+	    old_local: string;
+	    new_local: string;
+	    old_remote: string;
+	    new_remote: string;
+	    note: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new DirChange(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	        this.old_local = source["old_local"];
+	        this.new_local = source["new_local"];
+	        this.old_remote = source["old_remote"];
+	        this.new_remote = source["new_remote"];
+	        this.note = source["note"];
 	    }
 	}
 	export class ExportPart {
@@ -1511,6 +1537,7 @@ export namespace session {
 	    login: string;
 	    port: number;
 	    target: string;
+	    old_remote_path: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new View(source);
@@ -1550,6 +1577,7 @@ export namespace session {
 	        this.login = source["login"];
 	        this.port = source["port"];
 	        this.target = source["target"];
+	        this.old_remote_path = source["old_remote_path"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

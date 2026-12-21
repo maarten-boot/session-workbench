@@ -7,6 +7,14 @@ The milestones M0 to M6 and the releases up to v1.1.32 are in
 Notes in *italics* record where the implementation differs from the original plan.
 
 ## Releases since v1.2.0 (newest first)
+- v1.3.1 (in progress): change a session's directory (SPEC F16a). The user: "as i am phasing out NFS for locally
+  hosted kvm workers, i will need to change the host directory of a session ... can we allow the modification of the
+  remote path after a session has started ? ... a direct follow up action should be planned after any remote path
+  change"; plan reviewed, then "Start the plan". session.ChangeDir, SaveHostMoving (move with the local prefix),
+  `old_remote_path` until Claude's data moves; movedir.go: ChangeSessionDir, SaveHostMoving, MoveClaudeData (the F16
+  handover on one host), LetOldPath, the recordings folder moved; frontend: Change directory…, the Move / Keep
+  question in Edit host…, the Move Claude's data window, ⇢ in the sidebar. Tests: TestChangeDir,
+  TestSaveHostMoving, TestSSHMoveDir, gui-smoke-changedir.
 - v1.3.0 (2026-12-17): ssh sessions (SPEC F2d). The user: "i have been thinking of adding also plain ssh sessions,
   the tabs would stay mostly the same except for the web tab ... there would also be no cost data", then
   "for ssh sessions host and login name become paramers of the session and there is no need for host"; chosen:

@@ -1544,3 +1544,125 @@ func TestSSHTarget(t *testing.T) {
 		}
 	}
 }
+
+// TestChangeDir: a session gets another directory and keeps its id; the
+// old remote path is kept until the data moves (SPEC F16a).
+func TestChangeDir(t *testing.T) {
+	m, root, cfgPath := setup(t)
+	a, b, c := mkdir(t, root, "a"), mkdir(t, root, "b"), mkdir(t, root, "c")
+	v, err := m.Create(NewSession{Host: "h", LocalPath: a, StartMode: "shell"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	o, err := m.Create(NewSession{Host: "h", LocalPath: c, StartMode: "shell"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	pc, err := m.ChangeDir(v.ID, b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if pc.ID != v.ID || pc.OldLocal != a || pc.NewLocal != b || pc.OldRemote != "/remote/a" || pc.NewRemote != "/remote/b" ||
+		pc.OldLog != a || pc.NewLog != b || pc.OldHost != "h" {
+		t.Errorf("change %+v", pc)
+	}
+	r, _ := m.Resolve(v.ID)
+	if r.LocalPath != b || r.RemotePath != "/remote/b" || r.OldRemotePath != "/remote/a" {
+		t.Errorf("resolved %+v", r)
+	}
+	// A second change keeps the first old path (Claude's data is there).
+	if _, err := m.ChangeDir(v.ID, a); err != nil {
+		t.Fatal(err)
+	}
+	if r, _ := m.Resolve(v.ID); r.OldRemotePath != "" {
+		t.Errorf("back at the old path: %q", r.OldRemotePath)
+	}
+	m.ChangeDir(v.ID, b)
+	m.ChangeDir(v.ID, mkdir(t, root, "d"))
+	if r, _ := m.Resolve(v.ID); r.OldRemotePath != "/remote/a" {
+		t.Errorf("after two changes: %q", r.OldRemotePath)
+	}
+	if err := m.LetOldPath(v.ID); err != nil {
+		t.Fatal(err)
+	}
+	if r, _ := m.Resolve(v.ID); r.OldRemotePath != "" {
+		t.Errorf("not forgotten: %q", r.OldRemotePath)
+	}
+	// Refused: another session's directory, a missing one, the same, relative.
+	for _, d := range []string{c, filepath.Join(root, "missing"), filepath.Join(root, "d"), "rel", ""} {
+		if _, err := m.ChangeDir(v.ID, d); err == nil {
+			t.Errorf("accepted %q", d)
+		}
+	}
+	if _, err := m.ChangeDir("s-none", b); err == nil {
+		t.Error("an unknown session was accepted")
+	}
+	// Kept in the file; the other session untouched.
+	m2 := Open(cfgPath)
+	if r, _ := m2.Resolve(v.ID); r.LocalPath != filepath.Join(root, "d") {
+		t.Errorf("reloaded %q", r.LocalPath)
+	}
+	if r, _ := m2.Resolve(o.ID); r.LocalPath != c {
+		t.Errorf("other session %q", r.LocalPath)
+	}
+	// Inactive, plain login, container: refused; ssh: only the local folder.
+	m.SetActive(o.ID, false)
+	if _, err := m.ChangeDir(o.ID, b); err == nil {
+		t.Error("an inactive session changed")
+	}
+	sv, err := m.Create(NewSession{Kind: config.KindSSH, Machine: "web01"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if pc, err := m.ChangeDir(sv.ID, b); err != nil || pc.NewLocal != b {
+		t.Errorf("ssh: %+v %v", pc, err)
+	}
+	if r, _ := m.Resolve(sv.ID); r.OldRemotePath != "" {
+		t.Errorf("ssh kept an old path %q", r.OldRemotePath)
+	}
+	if _, err := m.ChangeDir(sv.ID, ""); err != nil {
+		t.Errorf("ssh without a local folder: %v", err)
+	}
+}
+
+// TestSaveHostMoving: new prefixes give the host's sessions new paths; with
+// move the sessions under the old local prefix go along (SPEC F16a).
+func TestSaveHostMoving(t *testing.T) {
+	m, root, _ := setup(t)
+	a := mkdir(t, root, "a")
+	v, err := m.Create(NewSession{Host: "h", LocalPath: a, StartMode: "shell"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Only the remote prefix: same local path, new remote path.
+	h := config.Host{Name: "h", SSHTarget: "u@h", LocalPrefix: root, RemotePrefix: "/srv/share"}
+	pcs, err := m.SaveHostMoving("h", h, false)
+	if err != nil || len(pcs) != 1 || pcs[0].OldRemote != "/remote/a" || pcs[0].NewRemote != "/srv/share/a" {
+		t.Fatalf("remote prefix: %+v %v", pcs, err)
+	}
+	if r, _ := m.Resolve(v.ID); r.OldRemotePath != "/remote/a" {
+		t.Errorf("old remote %q", r.OldRemotePath)
+	}
+	m.LetOldPath(v.ID)
+	// The local prefix moves (NFS → a local share); with move the session goes along.
+	root2 := t.TempDir()
+	mkdir(t, root2, "a")
+	h.LocalPrefix = root2
+	pcs, err = m.SaveHostMoving("h", h, true)
+	if err != nil || len(pcs) != 1 || pcs[0].NewLocal != filepath.Join(root2, "a") || pcs[0].NewRemote != "/srv/share/a" {
+		t.Fatalf("local prefix: %+v %v", pcs, err)
+	}
+	if r, err := m.Resolve(v.ID); err != nil || r.LocalPath != filepath.Join(root2, "a") || r.OldRemotePath != "" {
+		t.Errorf("moved: %+v %v", r, err)
+	}
+	// Without move the session falls outside the prefix: an error to fix
+	// with Change directory…, the old remote path kept.
+	h.LocalPrefix = t.TempDir()
+	h.RemotePrefix = "/elsewhere"
+	if pcs, err := m.SaveHostMoving("h", h, false); err != nil || len(pcs) != 0 {
+		t.Fatalf("not moved: %+v %v", pcs, err)
+	}
+	if r, err := m.Resolve(v.ID); err == nil || r.OldRemotePath != "/srv/share/a" {
+		t.Errorf("outside the prefix: %q %v", r.OldRemotePath, err)
+	}
+}

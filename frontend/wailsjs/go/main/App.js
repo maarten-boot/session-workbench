@@ -22,6 +22,10 @@ export function BrowseDirectory(arg1) {
   return window['go']['main']['App']['BrowseDirectory'](arg1);
 }
 
+export function ChangeSessionDir(arg1, arg2) {
+  return window['go']['main']['App']['ChangeSessionDir'](arg1, arg2);
+}
+
 export function CheckRequirements(arg1, arg2, arg3) {
   return window['go']['main']['App']['CheckRequirements'](arg1, arg2, arg3);
 }
@@ -150,12 +154,20 @@ export function KillRemote(arg1) {
   return window['go']['main']['App']['KillRemote'](arg1);
 }
 
+export function LetOldPath(arg1) {
+  return window['go']['main']['App']['LetOldPath'](arg1);
+}
+
 export function ListDir(arg1, arg2, arg3) {
   return window['go']['main']['App']['ListDir'](arg1, arg2, arg3);
 }
 
 export function LoadPage(arg1, arg2) {
   return window['go']['main']['App']['LoadPage'](arg1, arg2);
+}
+
+export function MoveClaudeData(arg1, arg2) {
+  return window['go']['main']['App']['MoveClaudeData'](arg1, arg2);
 }
 
 export function MoveGroup(arg1, arg2) {
@@ -296,6 +308,10 @@ export function SaveGroup(arg1, arg2) {
 
 export function SaveHost(arg1, arg2) {
   return window['go']['main']['App']['SaveHost'](arg1, arg2);
+}
+
+export function SaveHostMoving(arg1, arg2, arg3) {
+  return window['go']['main']['App']['SaveHostMoving'](arg1, arg2, arg3);
 }
 
 export function SavePage(arg1, arg2, arg3) {

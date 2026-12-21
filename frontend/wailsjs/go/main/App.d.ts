@@ -10,10 +10,10 @@ import {session} from '../models';
 import {config} from '../models';
 import {gitstatus} from '../models';
 import {fsbrowse} from '../models';
+import {handover} from '../models';
 import {qa} from '../models';
 import {share} from '../models';
 import {spell} from '../models';
-import {handover} from '../models';
 import {syncer} from '../models';
 import {forge} from '../models';
 
@@ -26,6 +26,8 @@ export function BackupNow(arg1:string):Promise<void>;
 export function BackupStatus():Promise<Record<string, backup.Status>>;
 
 export function BrowseDirectory(arg1:string):Promise<string>;
+
+export function ChangeSessionDir(arg1:string,arg2:string):Promise<main.DirChange>;
 
 export function CheckRequirements(arg1:string,arg2:string,arg3:string):Promise<main.RequirementsCheck>;
 
@@ -91,9 +93,13 @@ export function ItemPaths(arg1:string,arg2:string):Promise<main.Paths>;
 
 export function KillRemote(arg1:string):Promise<void>;
 
+export function LetOldPath(arg1:string):Promise<void>;
+
 export function ListDir(arg1:string,arg2:string,arg3:boolean):Promise<fsbrowse.Listing>;
 
 export function LoadPage(arg1:string,arg2:string):Promise<notes.Note>;
+
+export function MoveClaudeData(arg1:string,arg2:boolean):Promise<handover.Report>;
 
 export function MoveGroup(arg1:string,arg2:string):Promise<void>;
 
@@ -164,6 +170,8 @@ export function SaveContainerDockerfile(arg1:string,arg2:string,arg3:boolean):Pr
 export function SaveGroup(arg1:string,arg2:string):Promise<void>;
 
 export function SaveHost(arg1:string,arg2:config.Host):Promise<void>;
+
+export function SaveHostMoving(arg1:string,arg2:config.Host,arg3:boolean):Promise<Array<main.DirChange>>;
 
 export function SavePage(arg1:string,arg2:string,arg3:string):Promise<notes.Note>;
 

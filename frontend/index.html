@@ -330,6 +330,42 @@
     </form>
 </dialog>
 
+<!-- Change directory… (SPEC F16a): the session keeps its id; Claude's data follows in #dlg-moveclaude. -->
+<dialog id="dlg-changedir" class="wide">
+    <form method="dialog">
+        <h2></h2>
+        <p class="changedir-intro"></p>
+        <label>New directory
+            <span class="row">
+                <input name="dir" autocomplete="off" spellcheck="false">
+                <button type="button" name="browse">Browse…</button>
+            </span>
+        </label>
+        <div class="error"></div>
+        <div class="buttons">
+            <button value="ok" class="primary">Change</button>
+            <button value="cancel" formnovalidate>Cancel</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- After a directory or host prefix change: move Claude's data to the new path (SPEC F16a). -->
+<dialog id="dlg-moveclaude" class="wide">
+    <form method="dialog">
+        <h2></h2>
+        <p class="moveclaude-intro"></p>
+        <ul class="moveclaude-list"></ul>
+        <label class="check"><input type="checkbox" name="endold"> <span>End the tmux session in the old folder first (stops claude there, which would go on writing)</span></label>
+        <pre class="build-output" hidden></pre>
+        <div class="error"></div>
+        <div class="buttons">
+            <button value="ok" class="primary">Move Claude's data</button>
+            <button type="button" name="leave">Leave it at the old path</button>
+            <button value="cancel" formnovalidate>Later</button>
+        </div>
+    </form>
+</dialog>
+
 <dialog id="dlg-reqs" class="wide">
     <form method="dialog">
         <h2></h2>

@@ -64,7 +64,7 @@ type Session struct {
 	// Description is shown in a balloon when hovering over the session in
 	// the sidebar (after UI.DescriptionDelay).
 	Description string            `toml:"description,omitempty" json:"description"`
-	Host        string            `toml:"host,omitempty" json:"host"` // "" for an ssh session (Kind)
+	Host        string            `toml:"host,omitempty" json:"host"`             // "" for an ssh session (Kind)
 	LocalPath   string            `toml:"local_path,omitempty" json:"local_path"` // "" for a plain login
 	StartMode   string            `toml:"start_mode" json:"start_mode"`
 	Env         map[string]string `toml:"env,omitempty" json:"env"`               // extra env for the Local tab
@@ -118,10 +118,15 @@ type Session struct {
 	// ssh session to Machine, without a host profile (SPEC F2d); Host is
 	// then empty, LocalPath optional and Tmux "keep it running" (default
 	// no: tmux, else screen).
-	Kind    string `toml:"kind,omitempty" json:"kind"`
-	Machine string `toml:"machine,omitempty" json:"machine"`
-	Login   string `toml:"login,omitempty" json:"login"`
-	Port    int    `toml:"port,omitempty" json:"port"`
+	Kind string `toml:"kind,omitempty" json:"kind"`
+	// OldRemotePath: the session's directory changed (Change directory…,
+	// or its host's prefixes) and Claude Code's data for it is still filed
+	// under this remote path on the agent host, until it is moved
+	// (SPEC F16a) or the user lets it be.
+	OldRemotePath string `toml:"old_remote_path,omitempty" json:"old_remote_path"`
+	Machine       string `toml:"machine,omitempty" json:"machine"`
+	Login         string `toml:"login,omitempty" json:"login"`
+	Port          int    `toml:"port,omitempty" json:"port"`
 }
 
 // KindSSH is the Kind of an ssh session (SPEC F2d).

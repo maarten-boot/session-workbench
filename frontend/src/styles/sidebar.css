@@ -230,3 +230,12 @@ button.link:hover {
     color: var(--faint);
     font-size: 0.846rem;
 }
+
+/* Claude's data is still at the old path (SPEC F16a): a sign, black. */
+.session .move-mark {
+    flex: none;
+    color: var(--text);
+    font-size: 1rem;
+}
+
+.session .move-mark[hidden] { display: none; }

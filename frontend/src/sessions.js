@@ -1,5 +1,5 @@
-// Session actions: folders, requirements, switch host, stop/resume claude, active/inactive,
-// end remote, delete, stop container, export, import, delete host.
+// Session actions: folders, requirements, switch host, change directory and move Claude's data,
+// stop/resume claude, active/inactive, end remote, delete, stop container, export, import, delete host.
 
 import {$, el, store, toast} from './ui';
 import {EventsOff, EventsOn} from '../wailsjs/runtime/runtime';
@@ -8,7 +8,7 @@ import {
     BrowseDirectory, DeleteHost, DeleteSession, KillRemote, SaveGroup, DeleteGroup, SavedCopy, RemoveSaved,
     ContainerStop, ContainerRemove, ContainerCompose, SetSessionActive, SwitchTargets, SwitchHost, Requirements,
     SaveRequirements, CheckRequirements, StopClaude, ResumeClaude, ExportParts, ExportSession, ImportOpen,
-    ImportSession,
+    ImportSession, ChangeSessionDir, MoveClaudeData, LetOldPath,
 } from '../wailsjs/go/main/App';
 import {confirmDialog, overLimitOk, runDialog} from './dialogs';
 import {getFromAgent, savedWhen} from './sync';
@@ -201,6 +201,92 @@ async function switchDialog(s) {
     if (!ok) return;
     await app.reload();
     if (app.active === s) s.show();
+}
+
+// canChangeDir: the session's directory can change (SPEC F16a): not
+// inactive, not a container session, not a plain login.
+const canChangeDir = d => !d.inactive && d.files !== 'container' && !d.plain;
+
+// changeDirDialog gives the session another local directory (SPEC F16a);
+// it keeps its id, so notes, Q&A, cost and history stay. Then Claude's
+// data is offered to follow (moveClaudeDialog).
+async function changeDirDialog(s) {
+    const dlg = $('#dlg-changedir');
+    if (dlg.open) return;
+    const f = dlg.querySelector('form').elements;
+    const ssh = s.data.kind === 'ssh';
+    dlg.querySelector('h2').textContent = `Change the directory of “${s.data.name}”`;
+    dlg.querySelector('.changedir-intro').textContent = (ssh
+        ? `Its local folder is ${s.data.local_path || 'none (Local starts in your home)'}; empty: none. `
+        : `It is ${s.data.local_path}, on ${s.data.host} ${s.data.remote_path}. The new one must exist; its path on the ` +
+            'agent host follows from the host\'s mapping. ') +
+        'The session keeps its id: notes, Q&A, cost, recordings and shell history stay with it. ' +
+        'Its Local tab starts again in the new directory' + (ssh ? '.' : '; Claude\'s data can follow next.');
+    f.dir.value = s.data.local_path ?? '';
+    f.browse.onclick = async () => {
+        const dir = await BrowseDirectory(f.dir.value);
+        if (dir) f.dir.value = dir;
+    };
+    let pc;
+    const ok = await runDialog(dlg, async () => {
+        pc = await ChangeSessionDir(s.id, f.dir.value);
+    }, f.dir);
+    if (!ok) return;
+    s.tab('local')?.dropView(); // its shell is in the old directory
+    await app.reload();
+    toast(`“${s.data.name}” is in ${pc.new_local || 'no local folder'} now` + (pc.note ? ` — ${pc.note}` : ''), !!pc.note);
+    const now = app.sessions.get(s.id);
+    if (now?.data.old_remote_path) await moveClaudeDialog([now]);
+}
+
+// moveClaudeDialog moves Claude Code's data of the sessions from their old
+// remote path to the new one on their host (SPEC F16a), one after another;
+// Leave it forgets the old path, Later keeps the session's mark and menu
+// entry.
+async function moveClaudeDialog(list) {
+    const dlg = $('#dlg-moveclaude');
+    if (dlg.open || !list.length) return;
+    const f = dlg.querySelector('form').elements;
+    const out = dlg.querySelector('.build-output');
+    dlg.querySelector('h2').textContent = list.length === 1 ? `Move Claude's data of “${list[0].data.name}”`
+        : `Move Claude's data of ${list.length} sessions`;
+    dlg.querySelector('.moveclaude-intro').textContent = 'Claude Code files conversations, memory, trust and allowed tools ' +
+        'under the project\'s path on the agent host. After a new path it starts empty there, until they are moved: files ' +
+        'the new path lacks or has older go there; nothing is deleted at the old path.';
+    dlg.querySelector('.moveclaude-list').replaceChildren(...list.map(x =>
+        el('li', {textContent: `${x.data.name} (${x.data.host}): ${x.data.old_remote_path} → ${x.data.remote_path}`})));
+    const tmux = list.some(x => x.data.tmux);
+    f.endold.closest('label').hidden = !tmux;
+    f.endold.checked = tmux;
+    out.hidden = true;
+    out.textContent = '';
+    f.leave.onclick = async () => {
+        for (const x of list) await LetOldPath(x.id).catch(err => toast(err?.message ?? String(err), true));
+        dlg.close('cancel');
+        await app.reload();
+    };
+    const done = [];
+    const ok = await runDialog(dlg, async () => {
+        out.hidden = false;
+        for (const x of list) {
+            if (done.includes(x.id)) continue;
+            x.tab('remote')?.dropView(); // it starts again at the new path
+            EventsOn(`movedir:${x.id}`, chunk => {
+                out.textContent += chunk.replaceAll('\r\n', '\n');
+                out.scrollTop = out.scrollHeight;
+            });
+            try {
+                const rep = await MoveClaudeData(x.id, f.endold.checked);
+                done.push(x.id);
+                out.textContent += `${x.data.name}: ` + (rep.found ? `${rep.conversations} conversations, ${rep.files} files ` +
+                    `(${rep.memory} memory)${rep.config ? ', settings merged' : ''}` : 'no Claude data at the old path') + '\n';
+            } finally {
+                EventsOff(`movedir:${x.id}`);
+            }
+        }
+        toast(list.length === 1 ? `Claude's data of “${list[0].data.name}” moved` : `Claude's data of ${list.length} sessions moved`);
+    }, dlg.querySelector('button[value=ok]'));
+    if (ok || done.length) await app.reload();
 }
 
 // stopClaude stops the session's claude now (SPEC F17), after asking when
@@ -449,6 +535,7 @@ async function deleteHost(h) {
 }
 
 export {
-    deactivateSession, deleteFolder, deleteHost, deleteSession, endRemote, exportDialog, folderDialog, importDialog,
+    canChangeDir, changeDirDialog, deactivateSession, deleteFolder, deleteHost, deleteSession, endRemote, exportDialog,
+    folderDialog, importDialog, moveClaudeDialog,
     pageDialogs, requirementsDialog, resumeClaude, setSessionActive, stopClaude, stopContainer, switchDialog,
 };

@@ -78,6 +78,9 @@ type View struct {
 	Login   string `json:"login"`
 	Port    int    `json:"port"`
 	Target  string `json:"target"`
+	// OldRemotePath: Claude Code's data for the session is still filed
+	// under this path on the agent host (SPEC F16a); "" when not.
+	OldRemotePath string `json:"old_remote_path"`
 }
 
 // State is everything the frontend needs to render.
@@ -286,7 +289,7 @@ func viewOf(c *config.Config, se config.Session) View {
 	v := View{ID: se.ID, Name: se.Name, Description: se.Description, Host: se.Host, LocalPath: se.LocalPath, StartMode: se.StartMode,
 		ColorMode: se.ColorMode, Group: se.Group, Tags: se.Tags, TrustedGit: se.TrustedGit, TmuxName: remote.TmuxName(se.ID), Record: se.Record,
 		History: se.History, IdleStop: se.IdleStop, Commands: se.Commands, OwnClaudeVolume: se.OwnClaudeVolume, RemoteDir: se.RemoteDir,
-		Inactive: se.Inactive, Disconnected: se.Disconnected, Hosts: se.Hosts}
+		Inactive: se.Inactive, Disconnected: se.Disconnected, Hosts: se.Hosts, OldRemotePath: se.OldRemotePath}
 	v.TmuxOwn = se.Tmux
 	if se.IsSSH() {
 		v.Kind, v.Machine, v.Login, v.Port = config.KindSSH, se.Machine, se.Login, se.Port
@@ -1112,6 +1115,125 @@ func CanSwitch(h config.Host, s config.Session) string {
 	return ""
 }
 
+// CanChangeDir says why a session's local directory cannot change, or ""
+// (SPEC F16a).
+func CanChangeDir(h config.Host, s config.Session) string {
+	switch {
+	case s.Inactive:
+		return "it is inactive (activate it first)"
+	case s.IsSSH():
+		return ""
+	case h.Kind == HostContainer:
+		return "a container session's directory is mounted at the same path in its container: make a new session"
+	case !config.HasLocalDir(h, s):
+		return "a plain login has no local directory (its remote folder is in Edit…)"
+	}
+	return ""
+}
+
+// PathChange is a session whose directory changed: before and after.
+type PathChange struct {
+	ID        string `json:"id"`
+	Name      string `json:"name"`
+	OldLocal  string `json:"old_local"`
+	NewLocal  string `json:"new_local"`
+	OldRemote string `json:"old_remote"`
+	NewRemote string `json:"new_remote"`
+	// OldLog and NewLog are its recordings' paths under the logs folder
+	// (Resolved.LogPath with the host's name).
+	OldHost, NewHost string `json:"-"`
+	OldLog, NewLog   string `json:"-"`
+}
+
+// keepOldRemote records in s that Claude Code's data is still at the old
+// remote path, unless an older one is kept already; moving back clears it.
+// An ssh session has no Claude data to move.
+func keepOldRemote(s *config.Session, oldRemote, newRemote string) {
+	switch {
+	case s.IsSSH() || oldRemote == "" || oldRemote == newRemote:
+	case s.OldRemotePath == newRemote:
+		s.OldRemotePath = ""
+	case s.OldRemotePath == "":
+		s.OldRemotePath = oldRemote
+	}
+}
+
+// ChangeDir gives a session another local directory, keeping its id and
+// so its notes, Q&A, cost, history and saved copies (SPEC F16a). The
+// directory must exist and not be another session's on the same host; an
+// ssh session may also drop its local folder (""). When the remote path
+// changes, the old one goes to old_remote_path.
+func (m *Manager) ChangeDir(id, dir string) (PathChange, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	var pc PathChange
+	i := m.indexOf(id)
+	if i < 0 {
+		return pc, fmt.Errorf("unknown session %q", id)
+	}
+	s := m.cfg.Sessions[i]
+	old, err := resolve(m.cfg, s)
+	if old.ID == "" {
+		return pc, err
+	}
+	h, _ := findHost(m.cfg, s.Host)
+	if why := CanChangeDir(h, s); why != "" {
+		return pc, fmt.Errorf("its directory cannot change: %s", why)
+	}
+	p := strings.TrimSpace(dir)
+	if p == "" && !s.IsSSH() {
+		return pc, errors.New("choose a directory")
+	}
+	if p != "" {
+		p = filepath.Clean(ExpandHome(p))
+		if !filepath.IsAbs(p) {
+			return pc, fmt.Errorf("%q is not an absolute path", p)
+		}
+		if fi, err := os.Stat(p); err != nil {
+			return pc, fmt.Errorf("%s: %w", p, errors.Unwrap(err))
+		} else if !fi.IsDir() {
+			return pc, fmt.Errorf("%s is not a directory", p)
+		}
+	}
+	if p == old.LocalPath {
+		return pc, errors.New("that is its directory already")
+	}
+	if !s.IsSSH() {
+		for _, o := range m.cfg.Sessions {
+			if o.ID != id && !o.IsSSH() && o.Host == s.Host && filepath.Clean(ExpandHome(o.LocalPath)) == p {
+				return pc, fmt.Errorf("session %q already uses this directory on %s", o.Name, s.Host)
+			}
+		}
+	}
+	s.LocalPath = p
+	nr, err := resolve(m.cfg, s)
+	if err != nil {
+		return pc, err
+	}
+	keepOldRemote(&s, old.RemotePath, nr.RemotePath)
+	pc = PathChange{ID: id, Name: s.Name, OldLocal: old.LocalPath, NewLocal: nr.LocalPath, OldRemote: old.RemotePath,
+		NewRemote: nr.RemotePath, OldHost: old.Host.Name, NewHost: nr.Host.Name, OldLog: old.LogPath(), NewLog: nr.LogPath()}
+	return pc, m.update(func(c *config.Config) error {
+		c.Sessions[i] = s
+		return nil
+	})
+}
+
+// LetOldPath forgets where Claude Code's data was (old_remote_path): it
+// was moved, or the user lets it be.
+func (m *Manager) LetOldPath(id string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.update(func(c *config.Config) error {
+		i := indexOf(c, id)
+		if i < 0 {
+			return fmt.Errorf("unknown session %q", id)
+		}
+		c.Sessions[i].OldRemotePath = ""
+		return nil
+	})
+}
+
 // ResolveOn resolves the session as if host were its agent host (for a
 // switch: the project's path there), without changing anything.
 func (m *Manager) ResolveOn(id, host string) (Resolved, error) {
@@ -1463,8 +1585,19 @@ func (m *Manager) Move(id, beforeID string) error {
 // SaveHost adds a host (oldName "") or replaces the host named oldName.
 // Renaming a host updates its sessions.
 func (m *Manager) SaveHost(oldName string, h config.Host) error {
+	_, err := m.SaveHostMoving(oldName, h, false)
+	return err
+}
+
+// SaveHostMoving is SaveHost that also reports the host's sessions whose
+// paths changed (SPEC F16a): with move, a session under the old local
+// prefix moves with it (the same folder under the new prefix, which need
+// not exist yet); a session whose remote path changes keeps the old one in
+// old_remote_path.
+func (m *Manager) SaveHostMoving(oldName string, h config.Host, move bool) ([]PathChange, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	var changes []PathChange
 	h.Name = strings.TrimSpace(h.Name)
 	h.SSHTarget = strings.TrimSpace(h.SSHTarget)
 	h.LocalPrefix = strings.TrimSpace(h.LocalPrefix)
@@ -1474,9 +1607,9 @@ func (m *Manager) SaveHost(oldName string, h config.Host) error {
 		h.Files = "" // the default; keep the file tidy
 	}
 	if err := validHost(h); err != nil {
-		return err
+		return nil, err
 	}
-	return m.update(func(c *config.Config) error {
+	err := m.update(func(c *config.Config) error {
 		for _, o := range c.Hosts {
 			if o.Name == h.Name && o.Name != oldName {
 				return fmt.Errorf("a host named %q already exists", h.Name)
@@ -1490,6 +1623,13 @@ func (m *Manager) SaveHost(oldName string, h config.Host) error {
 		if i < 0 {
 			return fmt.Errorf("unknown host %q", oldName)
 		}
+		before := map[string]Resolved{}
+		for _, s := range c.Sessions {
+			if s.Host == oldName {
+				before[s.ID], _ = resolve(c, s)
+			}
+		}
+		oldPrefix := ExpandHome(c.Hosts[i].LocalPrefix)
 		c.Hosts[i] = h
 		if col, ok := c.UI.HostColors[oldName]; ok && h.Name != oldName { // its color goes with it
 			delete(c.UI.HostColors, oldName)
@@ -1505,8 +1645,41 @@ func (m *Manager) SaveHost(oldName string, h config.Host) error {
 				c.Sessions[j].Host = h.Name
 			}
 		}
+		for j := range c.Sessions {
+			s := &c.Sessions[j]
+			b, ok := before[s.ID]
+			if !ok {
+				continue
+			}
+			if move && oldPrefix != "" && ExpandHome(h.LocalPrefix) != oldPrefix && s.LocalPath != "" {
+				if rel, err := filepath.Rel(oldPrefix, ExpandHome(s.LocalPath)); err == nil && rel != ".." &&
+					!strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+					s.LocalPath = filepath.Join(h.LocalPrefix, rel)
+				}
+			}
+			a, err := resolve(c, *s)
+			if err != nil {
+				// Its directory is outside the new prefixes: Change
+				// directory… fixes it; where Claude's data is stays known.
+				if s.OldRemotePath == "" && !s.IsSSH() {
+					s.OldRemotePath = b.RemotePath
+				}
+				continue
+			}
+			if a.LocalPath == b.LocalPath && a.RemotePath == b.RemotePath {
+				continue
+			}
+			keepOldRemote(s, b.RemotePath, a.RemotePath)
+			changes = append(changes, PathChange{ID: s.ID, Name: s.Name, OldLocal: b.LocalPath, NewLocal: a.LocalPath,
+				OldRemote: b.RemotePath, NewRemote: a.RemotePath, OldHost: oldName, NewHost: h.Name,
+				OldLog: b.LogPath(), NewLog: a.LogPath()})
+		}
 		return nil
 	})
+	if err != nil {
+		return nil, err
+	}
+	return changes, nil
 }
 
 // HostContainer is the kind of a host whose sessions run in containers.

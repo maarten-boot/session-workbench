@@ -1,6 +1,6 @@
 # Session Workbench — Specification
 
-Status: v1.53 (2026-12-17, app v1.3.0) — SPEC v1.0 was implemented in app v0.6.0. Since then: session folders (F5),
+Status: v1.54 (2026-12-21, app v1.3.1, in progress) — SPEC v1.0 was implemented in app v0.6.0. Since then: session folders (F5),
 narrow and resizable sidebar (F6), Claude backups (F7), one instance per config (F8), working
 copies and backups without rsync (F9), desktop notifications (F4), git status and the
 repository check in the Files tab (B5, B6), Notes and Web tabs (N1, W1), notes for all sessions
@@ -29,8 +29,8 @@ the About page and as the app icon (§4.6 About), the day each session's cost st
 the Cost table (F18), a limit on active sessions that warns (F19), Settings with its tabs on the left (§4.6),
 the app's check intervals, message time and notification gap in Settings (§4.6 Checks), a Disconnect
 remembered across restarts (R3), the sidebar's colors (§4.6 Sidebar), and find and replace in the
-notes (N1e), each session's cost history with its trend (F18a), and ssh sessions to machines
-without an agent host (F2d).
+notes (N1e), each session's cost history with its trend (F18a), ssh sessions to machines
+without an agent host (F2d), and changing a session's directory with Claude's data moved along (F16a).
 Sections describe the implemented behaviour.
 
 ## 1. Problem
@@ -526,6 +526,33 @@ host's `local_prefix`), e.g. `~/share-local/workspace`.
   session* in place of those. The list marks it with ⏸ and "· inactive" after its path, in
   italics (black text), and lists it again under *Inactive* (F5); its balloon says so. Edit… keeps the setting; an import makes an
   active session.
+- F16a. A session's directory changes without losing the session (movedir.go,
+  session.ChangeDir, SaveHostMoving; internal/handover). For moving a share (NFS to a local
+  VM share, for example): the session keeps its id, so its notes, Q&A, cost ledger, shell
+  history and saved copies stay; its recordings and Q&A log folder (named after the local path)
+  moves along, unless the new name exists or the move fails (a toast says where they stay).
+  - Session menu *Change directory…* (not for an inactive session, a container session —
+    mounted at the same path — or a plain login): a new local directory (it must exist and
+    not be another session's on that host; Browse…); its remote path follows the host's
+    mapping. An ssh session (F2d) changes only its local folder (empty: none). The Local tab
+    starts again in the new directory.
+  - Edit host… with another local prefix, for a host with sessions, asks *Move* / *Keep*: Move
+    gives each session under the old prefix the same folder under the new one (it need not
+    exist yet); Keep leaves them (those now outside the prefix show their error until Change
+    directory…). Any session whose remote path changes (also with only a new remote prefix)
+    is listed after Save.
+  - When the remote path changes, the old one is kept as `old_remote_path` on the session
+    (the first one, while Claude's data is still there; changing back clears it). The
+    sidebar shows ⇢ on it (its tooltip says where the data is), and the session menu
+    *Move Claude's data to the new path…*.
+  - The follow-up window *Move Claude's data* (right after the change, or from that menu;
+    one or more sessions): the old and new paths per session; *End the tmux session in the old
+    folder first* (ticked when one runs in tmux); *Move Claude's data* runs the F16 handover on
+    the same host from the old path to the new one (fetch, rename the projects folder, send
+    what the new path lacks or has older, merge the `~/.claude.json` entry; nothing deleted at
+    the old path), output as `movedir:<id>` events, then forgets the old path; the Remote tab
+    starts again at the new path. *Leave it at the old path* forgets it without moving; *Later*
+    keeps the mark.
 - F17. Stopping claude (internal/idle, idlestop.go). `[ui] idle_stop` (Settings →
   Terminals: never, 5 min … 2 h; any duration 1m–24h in config.toml; default never) and a
   session's own `idle_stop` (Edit…: default, never, or a time; shown for sessions running

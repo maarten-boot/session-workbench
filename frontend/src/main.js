@@ -731,6 +731,8 @@ const app = {
             el('span', {className: 'idle-mark', textContent: '💤', hidden: !this.idleStopped?.has(d.id),
                 title: 'claude was stopped after waiting for input; it resumes when you open the session'}),
             el('span', {className: 'todo-warn', textContent: '▲', hidden: !s.todoCount(), title: s.todoText()}),
+            el('span', {className: 'move-mark', textContent: '⇢', hidden: !d.old_remote_path,
+                title: `Claude's data is still at ${d.old_remote_path} (session menu → Move Claude's data to the new path…)`}),
             el('span', {className: 'repo-warn', textContent: '⚠', hidden: !s.repoWarn(),
                 title: 'Repository hooks or settings to review (see the Files tab)'}),
             el('span', {className: 'badge'}),

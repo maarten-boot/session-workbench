@@ -191,3 +191,11 @@ button.danger {
     position: absolute;
     inset: 0;
 }
+
+/* The sessions whose Claude data moves (SPEC F16a). */
+#dlg-moveclaude .moveclaude-list {
+    margin: 0 0 12px;
+    padding-left: 1.4em;
+    color: var(--text);
+    overflow-wrap: anywhere;
+}

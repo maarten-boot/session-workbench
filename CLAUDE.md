@@ -8,7 +8,7 @@ Read only the part of a large file you need: grep SPEC.md, README.md and the JS 
 ## Where things are
 
 - Go, root package `main`: the App bound to the frontend.
-  app.go (sessions, config), costs.go, containers.go, export.go, idlestop.go, qa.go, switch.go,
+  app.go (sessions, config), costs.go, containers.go, export.go, idlestop.go, qa.go, switch.go, movedir.go,
   sharecheck.go, notify.go, menu.go, drawd2.go, copyimage.go.
 - internal/: one package per area (config, session, remote, terminal, cost, gitstatus, syncer, xfer,
   share, backup, container, notes, qa, spell, profile, winstate, …).
@@ -17,7 +17,7 @@ Read only the part of a large file you need: grep SPEC.md, README.md and the JS 
   sessionui.js (Tab, SessionUI: a session's tabs), menus.js (session/folder/host/New menus),
   dialogs.js (runDialog, confirmDialog, session and host dialogs, VM share, repository check),
   settings.js (Settings pages, About, cost history window), sync.js (working copies, quit saving),
-  sessions.js (folders, requirements, switch host, active/inactive, delete, export/import),
+  sessions.js (folders, requirements, switch host, change directory, active/inactive, delete, export/import),
   containerwin.js (Dockerfile, Services), switcher.js (quick switcher), drag.js (sidebar drag & drop).
 - Feature logic in its own modules, each with a `*.test.mjs` (cost.js, costhistory.js, resize.js,
   intervals.js, sidebarcolors.js, keys.js, …); ui.js: dialogs, `movable`, `resizable`.

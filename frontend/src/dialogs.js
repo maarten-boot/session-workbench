@@ -9,11 +9,12 @@ import {idleLabel} from './idle';
 import {addWarning} from './activelimit';
 import {parseTags} from './tags';
 import {
-    BrowseDirectory, CreateSession, KillRemote, PreviewSession, SaveHost, UpdateSession, TrustRepo, CheckShare,
+    BrowseDirectory, CreateSession, KillRemote, PreviewSession, SaveHostMoving, UpdateSession, TrustRepo, CheckShare,
     VMShareGuide,
 } from '../wailsjs/go/main/App';
 import {backsUp, folderChoices, hostWhere, sshLabel} from './menus';
 import {fillIdleChoices} from './settings';
+import {moveClaudeDialog} from './sessions';
 import {app} from './main';
 
 // ---------------------------------------------------------------- dialogs
@@ -389,7 +390,8 @@ async function hostDialog(h = null, presetName = null) {
         }
     };
     f.elements.vm_share.onclick = () => vmShareDialog(f.elements.local_prefix.value, f.elements.remote_prefix.value);
-    const ok = await runDialog(dlg, () => SaveHost(h?.name ?? '', f.elements.kind.value === 'container' ? {
+    let changed = [];
+    const ok = await runDialog(dlg, async () => changed = await SaveHostMoving(h?.name ?? '', f.elements.kind.value === 'container' ? {
         name: f.elements.name.value, kind: 'container', ssh_target: '', files: '', local_prefix: '', remote_prefix: '', remote_workdir: '',
     } : {
         name: f.elements.name.value, kind: '', ssh_target: f.elements.ssh_target.value, files: f.elements.files.value,
@@ -400,9 +402,30 @@ async function hostDialog(h = null, presetName = null) {
         ...(f.elements.files.value === 'shared'
             ? {local_prefix: f.elements.local_prefix.value, remote_prefix: f.elements.remote_prefix.value, remote_workdir: ''}
             : {local_prefix: '', remote_prefix: '', remote_workdir: f.elements.remote_workdir.value}),
-    }), null, () => moveWindow(dlg).pin());
+    }, await movesWithPrefix(h, f.elements.local_prefix.value)), null, () => moveWindow(dlg).pin());
     if (ok) await app.reload();
+    // New prefixes moved its sessions: Claude's data can follow (SPEC F16a).
+    const moved = (changed ?? []).map(c => app.sessions.get(c.id)).filter(x => x?.data.old_remote_path);
+    for (const c of changed ?? []) if (c.note) toast(`“${c.name}”: ${c.note}`, true);
+    if (moved.length) await moveClaudeDialog(moved);
     return ok;
+}
+
+// movesWithPrefix asks, when Edit host changes the local prefix of a host
+// with sessions, whether they move with it (SPEC F16a): the same folders
+// under the new prefix.
+async function movesWithPrefix(h, prefix) {
+    const old = (h?.local_prefix ?? '').trim();
+    if (!h || !old || old === prefix.trim()) return false;
+    const n = app.state.sessions.filter(d => d.host === h.name && d.local_path && d.kind !== 'ssh').length;
+    if (!n) return false;
+    return confirmDialog({
+        title: `Move ${n === 1 ? 'its session' : `its ${n} sessions`} with the local prefix?`,
+        text: `The local prefix changes from ${old} to ${prefix.trim()}. Move: each session's directory under ${old} becomes ` +
+            `the same folder under ${prefix.trim()}, keeping the session (notes, Q&A, cost, history). Keep: their directories ` +
+            'stay as they are, and those outside the new prefix need Change directory… each.',
+        ok: 'Move', cancel: 'Keep', safe: true,
+    });
 }
 
 // vmShareDialog shows the libvirt XML and the mount commands that share

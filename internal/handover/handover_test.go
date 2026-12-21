@@ -147,3 +147,42 @@ func TestSSHSwitch(t *testing.T) {
 		t.Errorf("second switch %+v %v", rep, err)
 	}
 }
+
+// TestSSHMoveDir moves a project's state to another path in the same home
+// (SPEC F16a: Change directory… on one host). Run with
+// SW_SSH_TARGET=localhost (make test-ssh).
+func TestSSHMoveDir(t *testing.T) {
+	target := os.Getenv("SW_SSH_TARGET")
+	if target == "" || runtime.GOOS == "windows" {
+		t.Skip("set SW_SSH_TARGET (e.g. localhost)")
+	}
+	home := t.TempDir()
+	now := time.Now()
+	op := filepath.Join(home, ".claude", "projects", Encode("/net/nfs/app"))
+	np := filepath.Join(home, ".claude", "projects", Encode("/home/me/share/app"))
+	write(t, filepath.Join(op, "s1.jsonl"), "conversation one", now)
+	write(t, filepath.Join(op, "memory", "MEMORY.md"), "- remember", now)
+	write(t, filepath.Join(home, ".claude.json"),
+		`{"userID":"u","projects":{"/net/nfs/app":{"allowedTools":["Bash(make)"],"hasTrustDialogAccepted":true}}}`, now)
+	var log strings.Builder
+	rep, err := Switch(context.Background(), Side{Target: target, Home: home, Path: "/net/nfs/app"},
+		Side{Target: target, Home: home, Path: "/home/me/share/app"}, filepath.Join(t.TempDir(), "stage"), &log)
+	if err != nil {
+		t.Fatalf("%v\n%s", err, log.String())
+	}
+	if !rep.Found || rep.Files != 2 || rep.Conversations != 1 || rep.Memory != 1 || !rep.Config {
+		t.Errorf("report %+v", rep)
+	}
+	read := func(p string) string { b, _ := os.ReadFile(p); return string(b) }
+	if read(filepath.Join(np, "s1.jsonl")) != "conversation one" || read(filepath.Join(np, "memory", "MEMORY.md")) != "- remember" {
+		t.Error("not moved to the new path")
+	}
+	if read(filepath.Join(op, "s1.jsonl")) != "conversation one" {
+		t.Error("the old folder was not kept")
+	}
+	cfg := read(filepath.Join(home, ".claude.json"))
+	if !strings.Contains(cfg, `"/home/me/share/app"`) || !strings.Contains(cfg, `"/net/nfs/app"`) ||
+		strings.Count(cfg, "Bash(make)") != 2 || !strings.Contains(cfg, `"userID": "u"`) {
+		t.Errorf("config:\n%s", cfg)
+	}
+}
