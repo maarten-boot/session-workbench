@@ -19,6 +19,7 @@ Notes in *italics* record where the implementation differs from the original pla
   tree and a Inactive tree, and a additional tree in between them Disconnected, and move all sessions that have the
   Disconnect state to that tab when the user selects Disconnect"; confirmed: only the menu's Disconnect, connecting
   again moves it back, inactive stays in Inactive. tags.js stateList; tests: tags.test.mjs, gui-smoke-disconnect.
+  Then "add the disconnected tag to the filter": the state tag follows the list (active, disconnected or inactive).
 - v1.3.0 (2026-12-17): ssh sessions (SPEC F2d). The user: "i have been thinking of adding also plain ssh sessions,
   the tabs would stay mostly the same except for the web tab ... there would also be no cost data", then
   "for ssh sessions host and login name become paramers of the session and there is no need for host"; chosen:

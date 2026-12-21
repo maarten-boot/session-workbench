@@ -290,7 +290,7 @@ host's `local_prefix`), e.g. `~/share-local/workspace`.
   between) — trimmed, a repeat (ignoring case) left out, at most 20 of at most 40 characters,
   no commas or control characters; a hand-edited list that is not tidy is reported (Edit…
   tidies it). Automatic tags, never stored: the host, the folder (the path, e.g. "Work/Client
-  A") and the state — *active* or *inactive*, *container* (a container host), *login* (a
+  A") and the state — *active*, *disconnected* (R3) or *inactive*, as the session's list, *container* (a container host), *login* (a
   plain login), *stopped* (claude stopped after waiting, 💤), *todo* (a TODO line in its
   notes, ▲) and *warning* (the repository check, ⚠); the state ones follow the app (the list
   is drawn again when a TODO or a warning comes or goes). *Filter by tag*, a collapsible

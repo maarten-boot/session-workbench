@@ -28,7 +28,9 @@ test('the state is a tag too', () => {
     assert.deepEqual(tags({host: 'ssh: web01', kind: 'ssh'}), ['active', 'ssh']); // SPEC F2d
     assert.deepEqual(tags(webshop, {stopped: true, todo: true, warning: true}), ['active', 'stopped', 'todo', 'warning']);
     assert.deepEqual(tags(webshop, {todo: false}), ['active']);
-    for (const t of ['active', 'inactive', 'container', 'login', 'ssh', 'stopped', 'todo', 'warning']) assert.ok(STATES[t], t);
+    assert.deepEqual(tags({host: 'h', disconnected: true}), ['disconnected']);
+    assert.deepEqual(tags({host: 'h', disconnected: true, inactive: true}), ['inactive']);
+    for (const t of ['active', 'disconnected', 'inactive', 'container', 'login', 'ssh', 'stopped', 'todo', 'warning']) assert.ok(STATES[t], t);
 });
 
 test('every tag with its count, by name', () => {

@@ -30,3 +30,7 @@
 - Confirmed: only the session menu's Disconnect; connecting again moves it back to Active; an inactive session stays in Inactive.
 - tags.js stateList; main.js renderTop lists Active, Disconnected, Inactive; SPEC F5, F5a, R3.
 - npm test ok; GUI disconnect (16 checks), inactive, hosts, reconnect, sync, tags: PASS.
+- 1d4f7d9 committed; pushed by the user; CI run 50818435683 watched.
+- The user: "add the disconnected tag to the filter".
+  The state tag now follows the list (active, disconnected or inactive); STATES has disconnected; SPEC F5a.
+- npm test ok (115); gui-smoke-tags PASS; screenshot with a disconnected session shows the chip "disconnected 1".

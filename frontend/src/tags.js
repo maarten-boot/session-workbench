@@ -1,6 +1,6 @@
 // Tags filter the sidebar's Active, Disconnected and Inactive lists (SPEC F5a). A
 // session's tags are its own plus automatic ones: its host, its folder and
-// its state (active or inactive, container, login, stopped, todo,
+// its state (active, disconnected or inactive, container, login, stopped, todo,
 // warning). Tags compare ignoring case. No imports, so `node --test` can
 // load it.
 
@@ -28,6 +28,7 @@ export function stateList(d) {
 // STATES explain the automatic state tags (the filter's tooltips).
 export const STATES = {
     active: 'Active sessions',
+    disconnected: 'Sessions you disconnected (session menu → Disconnect)',
     inactive: 'Inactive sessions (kept for later)',
     container: 'Sessions in a container on this computer',
     login: 'Plain ssh logins (no local directory)',
@@ -52,7 +53,7 @@ export function sessionTags(d, state = {}) {
     for (const t of d.tags ?? []) add(t, '');
     add(d.host, 'host');
     add(d.group, 'folder');
-    add(d.inactive ? 'inactive' : 'active', 'state');
+    add(stateList(d), 'state'); // as the sidebar lists it (SPEC F5)
     if (d.files === 'container') add('container', 'state');
     if (d.plain) add('login', 'state');
     if (d.kind === 'ssh') add('ssh', 'state'); // an ssh session (SPEC F2d)

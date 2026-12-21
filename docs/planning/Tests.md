@@ -72,7 +72,7 @@ README.md "Development" lists the make targets.
 | osc52.test.mjs       | T2a (OSC 52 text: targets, UTF-8; a read request, broken base64, not UTF-8, too large ignored) |
 | changes.test.mjs     | §4.6 About (the list read: headings and items, CRLF, other lines left out, an HTML 404 page; a release version told from builds between releases and dev; the notice once per release) |
 | vmshare.test.mjs     | F2c (findings with mark and word, the summary line; the guide's sections: problems first, Copy only on XML, commands and fstab, fstab only when there is a line) |
-| tags.test.mjs        | F5a, F5, F2d (a session's list: Active, Disconnected or Inactive; the ssh state tag; dialog text to tags; host, folder and state tags, an own tag listed once; counts with the app's state; all or any of the selected tags; the stored selection) |
+| tags.test.mjs        | F5a, F5, F2d (a session's list: Active, Disconnected or Inactive; the disconnected state tag; the ssh state tag; dialog text to tags; host, folder and state tags, an own tag listed once; counts with the app's state; all or any of the selected tags; the stored selection) |
 
 ## Headless GUI tests (`scripts/gui-smoke-*.sh`)
 
