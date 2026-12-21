@@ -156,5 +156,6 @@ When a feature is added, add or extend a test here and name the SPEC item it cov
   with SW_SSH_TARGET=localhost), npm (115), make build, gui-smoke-changedir (16 checks, with Move Claude's data here…),
   gui-smoke-switch (9), and folders, subfolders, hosts (one more "m" past the new menu entry) ok.
 - Local tab after Edit host… Move (F16a): npm (115), make build, gui-smoke-changedir 17 checks ok.
+- Go 1.27.5, x/net 0.64.0 (v1.3.1): Go tests (TestThirdPartyNotices too), npm (115), make build (binary go1.27.5, x/net v0.64.0).
 - `make -k smoke-all` stops a target's recipe at its first failing script: after a failure, run the rest of that target by hand
   (with `</dev/null` in a `while read` loop: xvfb-run reads stdin).

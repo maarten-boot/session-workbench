@@ -74,3 +74,14 @@
 - 71ed596 pushed; CI run 50887977013: success (linux, windows, macOS on macos-15-intel in 5 min 19 s; release skipped).
 - The user: "fix the Local tab after Edit host Move". dialogs.js: after SaveHostMoving, a session whose local folder changed drops its Local view
   (starts again in the new directory, as after Change directory…). gui-smoke-changedir checks it (17 checks ok); npm 115 ok.
+- 495e9c4 pushed; CI run 50890364813: success (linux, windows, macOS on macos-15-intel).
+- Dependabot PR #3 vite 6.4.5 → 6.4.6: published 2026-11-09 (42 days), meets the 2-week rule; only package.json and lock; vite not in the notices; the user merges.
+- The user merged PR #3; pulled over https (no ssh agent in this session): 5877192, vite 6.4.6; npm ci (0 vulnerabilities), npm test 115 ok,
+  make build ok, TestThirdPartyNotices ok. origin/main locally stale until the user fetches over ssh.
+
+## Package updates (v1.3.1)
+
+- The user: "start the package updates now". x/net 0.64.0 and Go 1.27.5 both released 2026-12-08: 13 days, one short of the 2-week rule; asked; the user: "today is fine".
+- go get golang.org/x/net@v0.64.0 go@1.27.5: go.mod `go 1.27.5`; x/net 0.64.0 brought x/crypto 0.60.0 (2026-12-04), x/sync 0.25.0, x/sys 0.50.0,
+  x/text 0.44.0 (all older than 2 weeks). CI GO_VERSION '1.27.x' unchanged. `make notices` (61 Go modules, 30 JavaScript packages).
+- go vet, go test ./..., npm test 115, make build ok; the binary: go1.27.5, x/net v0.64.0. govulncheck not installed. Not committed.
