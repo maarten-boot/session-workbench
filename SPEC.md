@@ -271,11 +271,13 @@ host's `local_prefix`), e.g. `~/share-local/workspace`.
   then, under the heading *Groups* (collapsible, with the count of the sessions in folders),
   each folder (collapsible, indented by depth,
   with a count that includes its subfolders), each with its own sessions split by host and
-  then its subfolders. Then *Active* and *Inactive* (F15) list every active and every inactive
+  then its subfolders. Then *Active*, *Disconnected* (R3) and *Inactive* (F15) list every
+  active, every disconnected (session menu *Disconnect*, not inactive) and every inactive
   session again, by name (case-insensitive, numbers in order), without host or folder: a row
   there is the same session (opens it, same menu, dot and marks, can be dragged onto a
   folder) but has no number (Ctrl+Alt+1…9, ⌘1…9, count Hosts and Groups) and its balloon adds "Host <name>
-  · folder <path>" (or "no folder"). Both start collapsed (opening one is remembered, like
+  · folder <path>" (or "no folder"). A Disconnect moves a session from *Active* to
+  *Disconnected*; connecting it again moves it back. All start collapsed (opening one is remembered, like
   every collapsed heading); a heading with no sessions is left out; right-click gives the list
   menu. Folders can be created (also as a subfolder, or as a path: missing
   folders on the way are added), renamed (sessions and subfolders follow), reordered among
@@ -297,7 +299,7 @@ host's `local_prefix`), e.g. `~/share-local/workspace`.
   *State* (sorted by name within a row; empty rows left out; the automatic ones in italics;
   the tooltip says what a tag is); a click selects or deselects it (✓, bold, a heavier border:
   no colour). The selected tags
-  narrow *Active* and *Inactive* to the sessions with all of them; *all of them* switches to
+  narrow *Active*, *Disconnected* and *Inactive* to the sessions with all of them; *all of them* switches to
   *any of them* (at least one) and back; *none* deselects all. Filtered, the headings count
   "shown/all", their tooltip names the tags, and an empty one says "None with <tags>".
   Selection and mode are remembered (web view storage); tags no session has any more are
@@ -733,7 +735,7 @@ host's `local_prefix`), e.g. `~/share-local/workspace`.
   end (exit 0) and a user Disconnect do not. A Disconnect is remembered (`disconnected = true` in
   the session's config): after a restart its Local and Remote tabs start nothing and show
   "Disconnected." with *Connect (Enter)* / *Start (Enter)*, its dot is orange and its sidebar line
-  says "· disconnected"; a tab that connects again, or *Activate session*, clears it.
+  says "· disconnected"; it is listed under *Disconnected*, not *Active* (F5); a tab that connects again, or *Activate session*, clears it.
 - R4. "End remote session" action (runs `tmux kill-session -t '=cw-<id>'` over ssh, exact match,
   `BatchMode=yes`, 20 s timeout; a session that is not running counts as ended), with confirm;
   not offered for a session without tmux (F2b).

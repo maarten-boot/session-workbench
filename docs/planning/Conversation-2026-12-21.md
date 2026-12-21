@@ -21,3 +21,12 @@
 - The user: "wait for the tests, then commit it".
 - 8a16100 and 75f5df9 pushed by the user; CI run 50799189451 of 75f5df9: success (linux, windows, macOS; release skipped).
 - 9c8052d pushed; CI run 50802128269: success (linux, windows, macOS; release skipped).
+- 9d3904d pushed; CI run 50805057880: success (linux, windows, macOS; release skipped).
+
+## Disconnected list in the sidebar
+
+- The user: "on the left we have a Active tree and a Inactive tree, and a additional tree in between them Disconnected,
+  and move all sessions that have the Disconnect state to that tab when the user selects Disconnect".
+- Confirmed: only the session menu's Disconnect; connecting again moves it back to Active; an inactive session stays in Inactive.
+- tags.js stateList; main.js renderTop lists Active, Disconnected, Inactive; SPEC F5, F5a, R3.
+- npm test ok; GUI disconnect (16 checks), inactive, hosts, reconnect, sync, tags: PASS.

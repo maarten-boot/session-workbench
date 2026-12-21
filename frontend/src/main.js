@@ -21,7 +21,7 @@ import {limitMark} from './activelimit';
 import {every, setIntervals} from './intervals';
 import {applySidebarColors, minText, paint} from './sidebarcolors';
 import {costParts, dollars, sessionCost, warnings} from './cost';
-import {STATES, keepKnown, matches, tagCounts, toggleTag} from './tags';
+import {STATES, keepKnown, matches, stateList, tagCounts, toggleTag} from './tags';
 import {
     BackupStatus, Notify, ClearNotification, InstanceProblem, State, RepoCheck, RecordInfo, AutosaveStatus,
     QuitSaving, QuitNow, NotesTodos, IdleStopped, SessionShown, CostSummary, Profile,
@@ -446,7 +446,7 @@ const app = {
     },
 
     // heading adds a collapsible top heading (Hosts, Groups, Active,
-    // Inactive) to parent and returns its body. Right-click: the list menu.
+    // Disconnected, Inactive) to parent and returns its body. Right-click: the list menu.
     heading(parent, key, label, count, title, closed = false) {
         const folder = el('div', {className: `folder top-folder ${key}-folder`, style: '--depth: 0'});
         const head = el('div', {className: 'folder-head', title},
@@ -467,8 +467,9 @@ const app = {
     // renderTop fills the list (SPEC F5): the sessions in no folder by host
     // (under the heading Hosts when there are folders; dropping a session
     // there takes it out of its folder), the folders under Groups, then
-    // every active and every inactive session by name (Active, Inactive:
-    // collapsed at first, no numbers; their balloon adds host and folder).
+    // every active, disconnected and inactive session by name (Active,
+    // Disconnected, Inactive: collapsed at first, no numbers; their balloon
+    // adds host and folder).
     // Empty headings are left out.
     renderTop(root, list) {
         const top = {...root, children: []};
@@ -489,11 +490,12 @@ const app = {
         const byName = (a, b) => a.data.name.localeCompare(b.data.name, undefined, {sensitivity: 'base', numeric: true});
         const filter = this.renderTagFilter(list);
         const shown = filter.tags.length ? filter.tags.join(filter.any ? ' or ' : ' and ') : '';
-        for (const [key, label, inactive, title] of [
-            ['active', 'Active', false, 'Every active session, by name (also listed above)'],
-            ['inactive', 'Inactive', true, 'Every inactive session, by name (also listed above)'],
+        for (const [key, label, title] of [
+            ['active', 'Active', 'Every active session, by name (also listed above)'],
+            ['disconnected', 'Disconnected', 'Every session you disconnected (session menu → Disconnect), by name (also listed above); connecting it again moves it back to Active'],
+            ['inactive', 'Inactive', 'Every inactive session, by name (also listed above)'],
         ]) {
-            const all = this.state.sessions.filter(d => !!d.inactive === inactive);
+            const all = this.state.sessions.filter(d => stateList(d) === key);
             if (!all.length) continue;
             const list2 = all.filter(d => matches(d, filter.tags, filter.any, this.tagState(d)))
                 .map(d => this.sessions.get(d.id)).filter(Boolean).sort(byName);
@@ -508,7 +510,7 @@ const app = {
 
     // renderTagFilter adds the heading "Filter by tag" (SPEC F5a): a button
     // per tag (own ones, hosts, folders) with how many sessions have it;
-    // the selected ones narrow Active and Inactive to the sessions with all
+    // the selected ones narrow Active, Disconnected and Inactive to the sessions with all
     // of them, or any with the switch. Remembered. Left out with fewer than
     // two tags. Returns {tags, any}.
     renderTagFilter(list) {
@@ -522,7 +524,7 @@ const app = {
             this.render();
         };
         const {body} = this.heading(list, 'tags', 'Filter by tag', filter.tags.length || '',
-            'Show only the sessions with these tags in Active and Inactive (a host and a folder count as tags)', true);
+            'Show only the sessions with these tags in Active, Disconnected and Inactive (a host and a folder count as tags)', true);
         const on = t => filter.tags.some(x => x.toLowerCase() === t.toLowerCase());
         const n = c => `${c.count} session${c.count === 1 ? '' : 's'}`;
         const what = c => c.from === 'host' ? `The host “${c.tag}”` : c.from === 'folder' ? `The folder “${c.tag}”`
@@ -766,7 +768,7 @@ const app = {
             sessionMenu(s, e.clientX, e.clientY);
         };
         enableDrag(item);
-        // A session can have a row in Hosts/Groups and one in Active/Inactive.
+        // A session can have a row in Hosts/Groups and one in Active/Disconnected/Inactive.
         s.items = [...(s.items ?? []), item];
         s.item = s.items[0];
         this.renderBadges(s);

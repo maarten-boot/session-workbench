@@ -1,4 +1,4 @@
-// Tags filter the sidebar's Active and Inactive lists (SPEC F5a). A
+// Tags filter the sidebar's Active, Disconnected and Inactive lists (SPEC F5a). A
 // session's tags are its own plus automatic ones: its host, its folder and
 // its state (active or inactive, container, login, stopped, todo,
 // warning). Tags compare ignoring case. No imports, so `node --test` can
@@ -17,6 +17,12 @@ export function parseTags(text) {
         out.push(t);
     }
     return out;
+}
+
+// stateList names the sidebar list a session is in (SPEC F5): inactive
+// first, then a remembered Disconnect, else active.
+export function stateList(d) {
+    return d.inactive ? 'inactive' : d.disconnected ? 'disconnected' : 'active';
 }
 
 // STATES explain the automatic state tags (the filter's tooltips).

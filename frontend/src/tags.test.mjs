@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {STATES, keepKnown, matches, parseTags, sessionTags, tagCounts, toggleTag} from './tags.js';
+import {STATES, keepKnown, matches, parseTags, sessionTags, stateList, tagCounts, toggleTag} from './tags.js';
 
 test('the dialog text becomes tags', () => {
     assert.deepEqual(parseTags(' client-x, go,, Go , urgent ,'), ['client-x', 'go', 'urgent']);
@@ -59,4 +59,11 @@ test('the stored selection', () => {
     assert.deepEqual(toggleTag(['go'], 'urgent'), ['go', 'urgent']);
     assert.deepEqual(toggleTag(['go', 'urgent'], 'GO'), ['urgent']);
     assert.deepEqual(toggleTag(undefined, 'go'), ['go']);
+});
+
+test('a session is in Active, Disconnected or Inactive', () => {
+    assert.equal(stateList({}), 'active');
+    assert.equal(stateList({disconnected: true}), 'disconnected');
+    assert.equal(stateList({inactive: true}), 'inactive');
+    assert.equal(stateList({inactive: true, disconnected: true}), 'inactive');
 });

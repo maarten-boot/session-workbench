@@ -6,10 +6,12 @@
 - Full GUI suite on 8a16100: 57 scripts, 600 checks ok; Go and npm tests (114) pass; TestSSHMoveDir passes with SW_SSH_TARGET=localhost.
 
 ## Where the work stopped
-- 8a16100 committed; the user pushes; then poll CI (scratchpad poll.sh: `RUN=<id> poll.sh`).
+- 8a16100 … 9d3904d pushed; CI green on all of them (last: run 50805057880 of 9d3904d).
+- Uncommitted on purpose: the log line for that last CI run (and this handover edit); commit them with the next real change.
+- The user: continue on 2026-12-22 with the package updates (step 2 below).
 
 ## Next steps
-1. CI of 8a16100; macOS runners sometimes not acquired: the user reruns.
+1. CI: macOS runners are sometimes not acquired; the user reruns.
 2. From 2026-12-22: x/net 0.64.0 and Go 1.27.5 (CVE-2026-97044, CVE-2026-97047); `make notices`; then release v1.3.1 with F16a
    (wails.json, SPEC status "app v1.3.1, in progress" → released, README status, PLAN entry dated, Tests.md row).
 3. From 2026-12-24: artifacts older than 14 days and 5 releases: propose cleanup (keep the newest 2), list, ask.
