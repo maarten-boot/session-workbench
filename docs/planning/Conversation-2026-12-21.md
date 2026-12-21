@@ -85,3 +85,12 @@
 - go get golang.org/x/net@v0.64.0 go@1.27.5: go.mod `go 1.27.5`; x/net 0.64.0 brought x/crypto 0.60.0 (2026-12-04), x/sync 0.25.0, x/sys 0.50.0,
   x/text 0.44.0 (all older than 2 weeks). CI GO_VERSION '1.27.x' unchanged. `make notices` (61 Go modules, 30 JavaScript packages).
 - go vet, go test ./..., npm test 115, make build ok; the binary: go1.27.5, x/net v0.64.0. govulncheck not installed. Not committed.
+
+## v1.3.1
+
+- The user: "yes, commit and prepare the v1.3.1 release": 29b5e14 (dependencies) committed; wails.json 1.3.1, SPEC and README status without
+  "in progress", SPEC summary (F16a behind an automounted share, F5/F5a/R3), PLAN entry dated 2026-12-21.
+- make test-ssh SSH_TARGET=localhost ok. Full GUI suite (63 runs): 653 checks ok, 2 failed: gui-smoke-repocheck (dragged corner position),
+  gui-smoke-activelimit (Cancel: no New session dialog); both passed on two reruns each (timing; not in code changed since 90bb158).
+- The user: "when the suite passes, commit v1.3.1": the first run had the 2 failures, so asked before committing.
+- The user: "yes, commit v1.3.1".

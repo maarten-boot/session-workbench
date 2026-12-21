@@ -157,5 +157,8 @@ When a feature is added, add or extend a test here and name the SPEC item it cov
   gui-smoke-switch (9), and folders, subfolders, hosts (one more "m" past the new menu entry) ok.
 - Local tab after Edit host… Move (F16a): npm (115), make build, gui-smoke-changedir 17 checks ok.
 - Go 1.27.5, x/net 0.64.0 (v1.3.1): Go tests (TestThirdPartyNotices too), npm (115), make build (binary go1.27.5, x/net v0.64.0).
+- v1.3.1 (released code, 29b5e14 + version): make test-ssh SSH_TARGET=localhost ok; the full GUI suite: 61 scripts, 63 runs (backup and sync
+  also without rsync), 653 checks ok; 2 checks failed once and passed on two reruns each, not in code changed since 90bb158:
+  gui-smoke-repocheck "details: the corner is where it was dragged to", gui-smoke-activelimit "Cancel: no New session dialog".
 - `make -k smoke-all` stops a target's recipe at its first failing script: after a failure, run the rest of that target by hand
   (with `</dev/null` in a `while read` loop: xvfb-run reads stdin).

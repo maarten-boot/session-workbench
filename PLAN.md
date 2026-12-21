@@ -7,7 +7,7 @@ The milestones M0 to M6 and the releases up to v1.1.32 are in
 Notes in *italics* record where the implementation differs from the original plan.
 
 ## Releases since v1.2.0 (newest first)
-- v1.3.1 (in progress): change a session's directory (SPEC F16a). The user: "as i am phasing out NFS for locally
+- v1.3.1 (2026-12-21): change a session's directory (SPEC F16a). The user: "as i am phasing out NFS for locally
   hosted kvm workers, i will need to change the host directory of a session ... can we allow the modification of the
   remote path after a session has started ? ... a direct follow up action should be planned after any remote path
   change"; plan reviewed, then "Start the plan". session.ChangeDir, SaveHostMoving (move with the local prefix),

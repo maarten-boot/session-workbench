@@ -1,4 +1,4 @@
-# Handover (2026-12-21, late evening)
+# Handover (2026-12-21, night)
 
 ## Current state
 - v1.3.0 released (ssh sessions, F2d).
@@ -17,20 +17,15 @@
 - Go tests and npm tests (115) pass.
 
 ## Where the work stopped
-- 71ed596 pushed (Locate fix, Move Claude's data here…, macos-15-intel); CI run 50887977013 success, macOS on
-  macos-15-intel in 5 min 19 s.
-- Local tab after Edit host… Move starts again in the new directory (dialogs.js); 495e9c4 pushed, CI run 50890364813 success.
-- PR #3 merged (vite 6.4.6), pulled to 5877192; npm test, make build, notices ok.
-- Uncommitted on purpose: these CI log lines; commit with the next real change.
-- The user: package updates (step 1) from 2026-12-22.
+- v1.3.1 version commit made (wails.json 1.3.1, SPEC/README status, PLAN dated, Tests.md, log), on top of 29b5e14
+  (Go 1.27.5, x/net 0.64.0). Full GUI suite: 653 checks ok; repocheck and activelimit failed once each (timing; passed twice on rerun);
+  the user accepted that. make test-ssh ok.
+- The user pushes; then watch CI.
 
 ## Next steps
-1. Done 2026-12-21, not committed: x/net 0.64.0 and Go 1.27.5 (CVE-2026-97044, CVE-2026-97047); `make notices`; tests pass.
-   Next: release v1.3.1 with F16a (also Locate, Move Claude's data here…), F5/R3 Disconnected list, F5a
-   (wails.json, SPEC status "app v1.3.1, in progress" → released, README status, PLAN entry dated, Tests.md rows, log).
-2. After the version commit's CI passes: cross-check SPEC/PLAN/code; then the user tags.
-3. From 2026-12-24: artifacts older than 14 days and 5 releases: propose cleanup (keep the newest 2), list, ask.
-4. Later: other AI agent kinds next to claude.
+1. After the version commit's CI passes: cross-check SPEC/PLAN/code; then the user tags.
+2. From 2026-12-24: artifacts older than 14 days and 5 releases: propose cleanup (keep the newest 2), list, ask.
+3. Later: other AI agent kinds next to claude.
 
 ## Open decisions / gaps
 - NFS answer: the remote paths equal the local ones, but automount made Claude file them as /net/<ip>/home/mboot/...;
