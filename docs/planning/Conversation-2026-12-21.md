@@ -20,3 +20,4 @@
 - Full GUI suite (every script, not stopping at a failure): 57 scripts, 600 checks ok.
 - The user: "wait for the tests, then commit it".
 - 8a16100 and 75f5df9 pushed by the user; CI run 50799189451 of 75f5df9: success (linux, windows, macOS; release skipped).
+- 9c8052d pushed; CI run 50802128269: success (linux, windows, macOS; release skipped).
