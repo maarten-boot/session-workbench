@@ -100,21 +100,21 @@ clean-smoke:
 # checks its results (lines "ok:" / "FAIL:", scripts/smoke-lib.sh) and fails
 # on a wrong one; `make -k smoke-all` runs the rest after a failure.
 # smoke: terminal fidelity in a Local tab.
-# smoke-sessions: sidebar, dialogs, switching, menus, restart; empty config and
+# smoke-sessions: sidebar, dialogs, switching, menus, restart, a remembered Disconnect; empty config and
 #   add-host dialog; changing the start mode of a running session; one instance
 #   per config; remembered window size and position; Claude backups (needs a ~/.claude here).
 # smoke-files: Files tab (tree, keyboard, open/refuse, copy paths) with a
 #   fake xdg-open.
-# smoke-ui: colors/themes, quick switcher, settings + keys, reconnect overlay,
+# smoke-ui: colors/themes, quick switcher, settings + keys, Checks intervals, sidebar colors, reconnect overlay,
 #   find/unicode/copy-on-select, folders and subfolders, git markers, repository check, working
-#   copies (also saved automatically and at quit), live share, notes and tab order, Web tab and custom tab order,
+#   copies (also saved automatically and at quit), live share, notes and tab order, find and replace in the notes, Web tab and custom tab order,
 #   Q&A tab (fake Claude API), layout
 #   (font size, current tab, narrow sidebar), desktop notifications (fake
 #   notification service, needs python3-dbus, python3-gi and gdbus), notes for all sessions and
 #   copy/paste, Remote tab recordings, command menu, prompts menu and start
 #   commands, private shell history, lists and spelling in the notes,
 #   activity badges (~2 minutes), stopping an idle claude (a fake claude, ~2 minutes),
-#   what claude cost (made-up transcripts), the sidebar's Hosts/Groups/Active/Inactive headings,
+#   what claude cost and its history (made-up transcripts), the sidebar's Hosts/Groups/Active/Inactive headings,
 #   the example commands and prompts (first start, Add example …), tags and Filter by tag,
 #   copying in a terminal where claude uses the mouse, D2 diagrams, Settings → About,
 #   Check share and VM share setup… in the host dialog, moving and resizing Settings and the
@@ -130,6 +130,7 @@ smoke: build
 smoke-sessions: build
 	$(XVFB) scripts/gui-smoke-sessions.sh build/bin/session-workbench $(SMOKE_OUT)-sessions
 	$(XVFB) scripts/gui-smoke-hosts.sh build/bin/session-workbench $(SMOKE_OUT)-hosts
+	$(XVFB) scripts/gui-smoke-disconnect.sh build/bin/session-workbench $(SMOKE_OUT)-disconnect
 	$(XVFB) scripts/gui-smoke-startmode.sh build/bin/session-workbench $(SMOKE_OUT)-startmode
 	$(XVFB) scripts/gui-smoke-instance.sh build/bin/session-workbench $(SMOKE_OUT)-instance
 	$(XVFB) scripts/gui-smoke-window.sh build/bin/session-workbench $(SMOKE_OUT)-window
@@ -143,6 +144,8 @@ smoke-ui: build
 	$(XVFB) scripts/gui-smoke-colors.sh build/bin/session-workbench $(SMOKE_OUT)-colors
 	$(XVFB) scripts/gui-smoke-switcher.sh build/bin/session-workbench $(SMOKE_OUT)-switcher
 	$(XVFB) scripts/gui-smoke-settings.sh build/bin/session-workbench $(SMOKE_OUT)-settings
+	$(XVFB) scripts/gui-smoke-checks.sh build/bin/session-workbench $(SMOKE_OUT)-checks
+	$(XVFB) scripts/gui-smoke-sidebarcolors.sh build/bin/session-workbench $(SMOKE_OUT)-sidebarcolors
 	$(XVFB) scripts/gui-smoke-reconnect.sh build/bin/session-workbench $(SMOKE_OUT)-reconnect
 	$(XVFB) scripts/gui-smoke-terminal-extras.sh build/bin/session-workbench $(SMOKE_OUT)-extras
 	$(XVFB) scripts/gui-smoke-folders.sh build/bin/session-workbench $(SMOKE_OUT)-folders
@@ -156,6 +159,7 @@ smoke-ui: build
 	$(XVFB) scripts/gui-smoke-autosave.sh build/bin/session-workbench $(SMOKE_OUT)-autosave
 	$(XVFB) scripts/gui-smoke-share.sh build/bin/session-workbench $(SMOKE_OUT)-share
 	$(XVFB) scripts/gui-smoke-notes.sh build/bin/session-workbench $(SMOKE_OUT)-notes
+	$(XVFB) scripts/gui-smoke-notesfind.sh build/bin/session-workbench $(SMOKE_OUT)-notesfind
 	$(XVFB) scripts/gui-smoke-todo.sh build/bin/session-workbench $(SMOKE_OUT)-todo
 	$(XVFB) scripts/gui-smoke-web.sh build/bin/session-workbench $(SMOKE_OUT)-web
 	$(XVFB) scripts/gui-smoke-qa.sh build/bin/session-workbench $(SMOKE_OUT)-qa
@@ -176,6 +180,7 @@ smoke-ui: build
 	$(XVFB) scripts/gui-smoke-changedir.sh build/bin/session-workbench $(SMOKE_OUT)-changedir
 	$(XVFB) scripts/gui-smoke-idle.sh build/bin/session-workbench $(SMOKE_OUT)-idle
 	$(XVFB) scripts/gui-smoke-cost.sh build/bin/session-workbench $(SMOKE_OUT)-cost
+	$(XVFB) scripts/gui-smoke-costhistory.sh build/bin/session-workbench $(SMOKE_OUT)-costhistory
 	$(XVFB) scripts/gui-smoke-lists.sh build/bin/session-workbench $(SMOKE_OUT)-lists
 	$(XVFB) scripts/gui-smoke-examples.sh build/bin/session-workbench $(SMOKE_OUT)-examples
 	$(XVFB) scripts/gui-smoke-tags.sh build/bin/session-workbench $(SMOKE_OUT)-tags

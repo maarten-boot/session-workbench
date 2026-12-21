@@ -78,6 +78,8 @@ check "no half-finished copy left" test -z "$(ls -d $WC/*.new 2>/dev/null)"
 
 # A failed save at quit (an agent host that cannot be reached) keeps the
 # window with the failure until Quit; a session never sent is no failure.
+# Counted from here: the Quit now step leaves a copy when its save finished first.
+BEFORE=$(ls -d $WC/2*[0-9] | wc -l)
 mkdir -p $OUT/never-sent
 cat >>$CFG <<TOML
 [[hosts]]
@@ -103,6 +105,6 @@ shot 4-save-failed
 check "a failed save keeps the window" kill -0 $APP
 k Return                                         # Quit has the focus
 if quit 10; then ok "Quit after a failed save"; else fail "still running after Quit"; kill -9 $APP; fi
-expect "the other session was still saved" 3 "$(ls -d $WC/2*[0-9] | wc -l)"
+expect "the other session was still saved" $((BEFORE + 1)) "$(ls -d $WC/2*[0-9] | wc -l)"
 ssh -o BatchMode=yes localhost "tmux kill-session -t '=cw-s-auto'; rm -rf ~/$WD" 2>/dev/null
 finish

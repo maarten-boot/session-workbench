@@ -34,3 +34,17 @@
 - The user: "add the disconnected tag to the filter".
   The state tag now follows the list (active, disconnected or inactive); STATES has disconnected; SPEC F5a.
 - npm test ok (115); gui-smoke-tags PASS; screenshot with a disconnected session shows the chip "disconnected 1".
+- CI run 50818435683 of 1d4f7d9: linux, windows ok; macOS cancelled (no runner); superseded by the next run.
+- 90bb158 pushed; CI run 50821305946: success (linux, windows, macOS; release skipped); covers 1d4f7d9 too.
+
+## Full GUI suite before v1.3.1
+
+- The user: "run the full GUI suite".
+- All 61 scripts (with the Makefile's rsync-less runs of backup and sync: 63 runs), on 90bb158: 651 checks ok, 1 FAIL
+  (gui-smoke.sh missed at first by the glob gui-smoke-*.sh; run after: PASS, 5 checks).
+- gui-smoke-autosave: "the other session was still saved: expected 3, got 4".
+  The save in the Quit now step finished before Quit now was pressed, leaving a fourth dated copy (timing, not the app).
+  The check now counts from before the failed-save step (BEFORE + 1); rerun PASS (12 checks).
+- Five scripts were not in the Makefile's smoke targets: checks, costhistory, disconnect, notesfind, sidebarcolors.
+  The user: "yes, add them to the Makefile and commit".
+  disconnect in smoke-sessions; checks, sidebarcolors, notesfind, costhistory in smoke-ui, next to their kin; `make -n smoke-all` lists 63 runs.
